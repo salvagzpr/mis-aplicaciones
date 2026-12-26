@@ -14,11 +14,10 @@ Proyecto personal de Salvador: ver qué aplicaciones tiene, cuándo trabajó en 
 - Antes de publicar, pasar `node pruebas/prueba_script.js` y `python3 pruebas/prueba.py carpeta_capturas`.
 - Actualizar estos `.md` y `NOVEDADES.md` con cada cambio, sin esperar a que se pida.
 
-## Normas comunes de los proyectos personales
+## Normas comunes
 
-- Al empezar, leer las [notas pendientes](https://github.com/salvagzpr/notas-aplicaciones/issues?q=is%3Aopen+author%3Asalvagzpr+mis-aplicaciones) (título «[mis-aplicaciones]») y cerrar cada una al resolverla.
-- `NOVEDADES.md`: lo más reciente arriba, con el formato `## DD/MM/AAAA · Título` y una lista debajo.
-- El enlace personal solo se muestra si falta o ha dejado de valer. Con el dispositivo vinculado, queda plegado al final.
+- Leer antes el `CLAUDE.md` de `salvagzpr/ops` (privado). Si hay conflicto, prevalecen las de este archivo.
+- Notas pendientes de este proyecto: en `notas-aplicaciones`, con el título «[mis-aplicaciones]».
 
 ## Índice
 
