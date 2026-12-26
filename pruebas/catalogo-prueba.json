@@ -1,0 +1,120 @@
+{
+ "apps": [
+  {
+   "id": "garaje",
+   "n": "Garaje",
+   "tipo": "Aplicación",
+   "repos": [
+    "garaje"
+   ],
+   "url": "https://salvagzpr.github.io/garaje/",
+   "ico": "https://salvagzpr.github.io/garaje/icono-192.png"
+  },
+  {
+   "id": "estaria-bien",
+   "n": "Estaría bien",
+   "tipo": "Aplicación",
+   "repos": [
+    "estaria-bien"
+   ],
+   "url": "https://salvagzpr.github.io/estaria-bien/",
+   "ico": "https://salvagzpr.github.io/estaria-bien/icono-192.png"
+  },
+  {
+   "id": "inspiracion",
+   "n": "Inspiración",
+   "tipo": "Aplicación",
+   "repos": [
+    "inspiracion",
+    "inspiracion-app"
+   ],
+   "url": "https://salvagzpr.github.io/inspiracion-app/",
+   "ico": "https://salvagzpr.github.io/inspiracion-app/icono-192.png"
+  },
+  {
+   "id": "finanzas",
+   "n": "Finanzas",
+   "tipo": "Aplicación",
+   "repos": [
+    "finanzas",
+    "app-finanzas"
+   ],
+   "url": "https://salvagzpr.github.io/app-finanzas/",
+   "ico": "https://salvagzpr.github.io/app-finanzas/cartera-192.png"
+  },
+  {
+   "id": "sitios-y-recetas",
+   "n": "Sitios y recetas",
+   "tipo": "Aplicación",
+   "repos": [
+    "sitios-y-recetas"
+   ],
+   "url": "https://salvagzpr.github.io/sitios-y-recetas/",
+   "ico": "https://salvagzpr.github.io/sitios-y-recetas/icono-192.png"
+  },
+  {
+   "id": "cuaderno-especies",
+   "n": "Cuaderno de campo",
+   "tipo": "Aplicación",
+   "repos": [
+    "cuaderno-especies"
+   ],
+   "url": "https://salvagzpr.github.io/cuaderno-especies/",
+   "ico": "https://salvagzpr.github.io/cuaderno-especies/icono.svg"
+  },
+  {
+   "id": "piano",
+   "n": "Piano y Repaso musical",
+   "tipo": "Aplicación",
+   "repos": [
+    "widget-repaso-musical",
+    "piano"
+   ],
+   "url": "https://salvagzpr.github.io/piano/",
+   "ico": "https://salvagzpr.github.io/piano/icono-192.png"
+  },
+  {
+   "id": "widget-vocabulario",
+   "n": "Mi vocabulario",
+   "tipo": "Widget",
+   "repos": [
+    "widget-vocabulario"
+   ]
+  },
+  {
+   "id": "widget-noticias",
+   "n": "Noticias del día",
+   "tipo": "Widget",
+   "repos": [
+    "widget-noticias"
+   ]
+  },
+  {
+   "id": "widget-tiempo",
+   "n": "El tiempo que viene",
+   "tipo": "Widget",
+   "repos": [
+    "widget-tiempo"
+   ]
+  },
+  {
+   "id": "mis-aplicaciones",
+   "n": "Mis aplicaciones",
+   "tipo": "Aplicación",
+   "repos": [
+    "mis-aplicaciones"
+   ],
+   "url": "https://salvagzpr.github.io/mis-aplicaciones/",
+   "ico": "https://salvagzpr.github.io/mis-aplicaciones/icono-192.png"
+  },
+  {
+   "id": "otro",
+   "n": "Otro proyecto",
+   "tipo": "Proyecto",
+   "repos": [
+    "otro"
+   ]
+  }
+ ],
+ "ocultos": []
+}

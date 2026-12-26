@@ -1,0 +1,18 @@
+const a=require('assert'),{ctx,P,C,issues,pet}=require('./simulador.js');
+const post=o=>JSON.parse(ctx.doPost({postData:{contents:JSON.stringify({k:P.CLAVE,...o})}})),get=v=>JSON.parse(ctx.doGet({parameter:{v}}));
+a.equal(post({k:'x'}).error,'clave');a.equal(get('mal').error,'clave');a.equal(get(P.CLAVE).error,'clave');a.equal(JSON.parse(ctx.doGet({})).error,'clave');
+let r=post({op:'todo'}).r;const app=i=>r.apps.find(x=>x.id==i);
+a.equal(app('garaje').v[0].t,'Registro de cada vez que la hace');a.deepEqual(app('garaje').v[0].c,['Fecha y estrellas','Qué cambiar']);
+a.equal(app('garaje').ult,'2026-12-26T20:52:00Z','no cuenta los cambios de mantenimiento');a.equal(app('garaje').p.length,0,'no muestra notas de otras personas');
+a.equal(app('widget-tiempo').v[0].t,'Franja con frase para el próximo cambio');a.equal(app('widget-noticias').v.length,0);
+a.ok(app('app-nueva'),'un repositorio nuevo aparece solo');a.equal(app('app-nueva').notas,'notas-aplicaciones');a.equal(app('piano').notas,'widget-repaso-musical');a.equal(app('finanzas').notas,'finanzas');
+const n=post({op:'nota',app:'garaje',t:'Avisar por km\nsegunda línea',id:'abc'});a.ok(n.ok,n.error);a.equal(issues['notas-aplicaciones'][0].title,'[garaje] Avisar por km');
+a.equal(post({op:'nota',app:'garaje',t:'Avisar por km\nsegunda línea',id:'abc'}).r.num,n.r.num,'no duplica');a.equal(issues['notas-aplicaciones'].length,2);
+a.ok(post({op:'nota',app:'finanzas',t:'x',id:'d'}).ok);a.equal(issues.finanzas[0].title,'x');
+a.ok(!post({op:'nota',app:'no-existe',t:'x',id:'e'}).ok);a.ok(!post({op:'nota',app:'garaje',t:'  ',id:'f'}).ok);
+r=post({op:'todo'}).r;a.equal(app('garaje').p[0].t,'Avisar por km\nsegunda línea');
+a.ok(!post({op:'hecha',r:'notas-aplicaciones',num:99}).ok,'no cierra lo que no muestra');a.ok(post({op:'hecha',r:'notas-aplicaciones',num:n.r.num}).ok);r=post({op:'todo'}).r;a.equal(app('garaje').p.length,0);
+const w=get(P.VISTA);a.ok(w.ok);a.ok(!JSON.stringify(w).includes('x"}'));a.ok(!w.apps.some(x=>x.id=='otro'));
+a.ok(pet.filter(p=>p.method).every(p=>/\/issues(\/\d+)?$/.test(p.url)),'solo escribe incidencias');
+for(const k in C)delete C[k];P.GITHUB='mala';a.match(post({op:'todo'}).error,/caducado/);
+console.log('Script: correcto');
