@@ -44,7 +44,7 @@ function novedades_(t) {
   });
   return o.map((x, i) => [x, i]).sort((x, y) => x[0].f < y[0].f ? 1 : x[0].f > y[0].f ? -1 : x[1] - y[1]).map(x => x[0]).slice(0, 10);
 }
-const GENERICO = /^(add files via upload|initial commit|(update|create|delete|rename) \S+$|merge )/i, INTERNO = /^\[mantenimiento\]/i;
+const GENERICO = /^(add files via upload|initial commit|(update|create|delete|rename) \S+$|merge )/i, INTERNO = /^\[mantenimiento\]|\[skip ci\]/i, ROBOT = /\[bot\]|^github.actions|^bot$/i;
 const dia_ = d => Utilities.formatDate(new Date(d), 'Europe/Madrid', 'yyyy-MM-dd');
 
 /** Junta catálogo, repositorios, confirmaciones, novedades y notas. Un repositorio que no esté en el catálogo aparece solo. */
@@ -58,9 +58,9 @@ function reune_() {
   // Una nota va siempre a un repositorio privado: el suyo, si lo es, o el común.
   apps.forEach(a => { const d = a.notas || a.repos[0]; a.notas = repos[d] && repos[d].private && repos[d].has_issues ? d : NOTAS; });
   const todos = apps.reduce((l, a) => l.concat(a.repos), []), conNotas = apps.map(a => a.notas).concat(NOTAS).filter((x, i, l) => l.indexOf(x) === i);
-  const ps = todos.map(r => pet_('/repos/' + YO + '/' + r + '/commits?per_page=20')).concat(apps.map(a => crudo_('/repos/' + YO + '/' + a.repos[0] + '/contents/NOVEDADES.md')), conNotas.map(r => pet_('/repos/' + YO + '/' + r + '/issues?state=open&per_page=100')));
+  const ps = todos.map(r => pet_('/repos/' + YO + '/' + r + '/commits?per_page=50')).concat(apps.map(a => crudo_('/repos/' + YO + '/' + a.repos[0] + '/contents/NOVEDADES.md')), conNotas.map(r => pet_('/repos/' + YO + '/' + r + '/issues?state=open&per_page=100')));
   const rs = UrlFetchApp.fetchAll(ps), com = {}, inc = {};
-  todos.forEach((r, i) => com[r] = json_(rs[i], []).map(c => ({ f: c.commit.committer.date, m: c.commit.message.split('\n')[0].slice(0, 140) })));
+  todos.forEach((r, i) => com[r] = json_(rs[i], []).filter(c => !ROBOT.test((c.author || {}).login || '') && !ROBOT.test((c.commit.author || {}).name || '')).map(c => ({ f: c.commit.committer.date, m: c.commit.message.split('\n')[0].slice(0, 140) })));
   conNotas.forEach((r, i) => inc[r] = json_(rs[todos.length + apps.length + i], []).filter(x => !x.pull_request && x.user.login === YO));
   apps = apps.map((a, i) => {
     const r = rs[todos.length + i], v = r.getResponseCode() === 200 ? novedades_(r.getContentText('UTF-8')) : [];
