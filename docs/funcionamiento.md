@@ -6,7 +6,7 @@
 
 ## De dónde sale cada dato
 
-- **Último trabajo:** la confirmación más reciente de los repositorios del proyecto. No cuentan las que empiezan por `[mantenimiento]`.
+- **Último trabajo:** la confirmación más reciente de los repositorios del proyecto. No cuentan las que empiezan por `[mantenimiento]`, las que llevan `[skip ci]` ni las de tareas automáticas.
 - **Qué ha cambiado:** `NOVEDADES.md` del primer repositorio de cada proyecto. Si no existe, los mensajes de las confirmaciones, salvo los automáticos («Add files via upload»).
 - **Notas:** incidencias abiertas creadas por `salvagzpr`. Las de otras personas no se muestran.
 - La respuesta se conserva 5 minutos (25 para el widget). «Actualizar» consulta GitHub al momento.
