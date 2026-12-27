@@ -1,0 +1,33 @@
+{
+ "platform": "android",
+ "name": "Mis aplicaciones",
+ "prompt": "un widget para mi móvil que sea un listado de las aplicaciones que he desarrollado, con el título, cuándo fue la última vez que trabajé en ella y qué ha cambiado en las últimas versiones, y desde el que pueda escribir una nota",
+ "look": {
+  "level": 3,
+  "style": "Lista con fecha",
+  "idea": "Qué aplicación toqué, cuándo y qué cambió",
+  "hero": "none: filas de aplicaciones",
+  "archetype": "color-coded list",
+  "palette": "verde profundo, texto blanco, lima para las notas",
+  "type": "Default, 17 Bold, 15 SemiBold, 13"
+ },
+ "hosts": [
+  "script.google.com",
+  "script.googleusercontent.com",
+  "salvagzpr.github.io"
+ ],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "poll",
+   "origin": "inferred",
+   "minutes": 60
+  },
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ],
+ "harness": "2.0"
+}
