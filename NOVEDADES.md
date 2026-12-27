@@ -1,5 +1,10 @@
 # Novedades
 
+## 27/12/2026 · Anotar y trabajar
+- Al escribir una idea se puede solo anotarla o anotarla y empezar a trabajarla.
+- «Trabajar» abre una conversación nueva de Claude con el encargo escrito: idea, repositorio y normas. Solo queda enviarla.
+- También está en cada idea en espera.
+
 ## 27/12/2026 · Por inventar: ideas de aplicaciones nuevas
 - Primer dibujo de la tira de la portada: anota aplicaciones que aún no existen.
 - Quedan en la franja «Por inventar» como semillas de formas y colores distintos. Al tocar una se abre su texto completo.
