@@ -8,7 +8,9 @@
     "garaje"
    ],
    "url": "https://salvagzpr.github.io/garaje/",
-   "ico": "https://salvagzpr.github.io/garaje/icono-192.png"
+   "ico": "https://salvagzpr.github.io/garaje/icono-192.png",
+   "col": "#7d1c0b",
+   "tin": "#ffd9a3"
   },
   {
    "id": "estaria-bien",
@@ -18,7 +20,9 @@
     "estaria-bien"
    ],
    "url": "https://salvagzpr.github.io/estaria-bien/",
-   "ico": "https://salvagzpr.github.io/estaria-bien/icono-192.png"
+   "ico": "https://salvagzpr.github.io/estaria-bien/icono-192.png",
+   "col": "#0d4f43",
+   "tin": "#d6f25c"
   },
   {
    "id": "inspiracion",
@@ -29,7 +33,9 @@
     "inspiracion-app"
    ],
    "url": "https://salvagzpr.github.io/inspiracion-app/",
-   "ico": "https://salvagzpr.github.io/inspiracion-app/icono-192.png"
+   "ico": "https://salvagzpr.github.io/inspiracion-app/icono-192.png",
+   "col": "#ffe81f",
+   "tin": "#17130a"
   },
   {
    "id": "finanzas",
@@ -40,7 +46,9 @@
     "app-finanzas"
    ],
    "url": "https://salvagzpr.github.io/app-finanzas/",
-   "ico": "https://salvagzpr.github.io/app-finanzas/cartera-192.png"
+   "ico": "https://salvagzpr.github.io/app-finanzas/cartera-192.png",
+   "col": "#2a1f5c",
+   "tin": "#f6f1ff"
   },
   {
    "id": "sitios-y-recetas",
@@ -50,17 +58,21 @@
     "sitios-y-recetas"
    ],
    "url": "https://salvagzpr.github.io/sitios-y-recetas/",
-   "ico": "https://salvagzpr.github.io/sitios-y-recetas/icono-192.png"
+   "ico": "https://salvagzpr.github.io/sitios-y-recetas/icono-192.png",
+   "col": "#1c3f94",
+   "tin": "#ffc64d"
   },
   {
    "id": "cuaderno-especies",
-   "n": "Cuaderno de campo",
+   "n": "Natureza",
    "tipo": "Aplicación",
    "repos": [
     "cuaderno-especies"
    ],
    "url": "https://salvagzpr.github.io/cuaderno-especies/",
-   "ico": "https://salvagzpr.github.io/cuaderno-especies/icono.svg"
+   "ico": "https://salvagzpr.github.io/cuaderno-especies/icono-192.png",
+   "col": "#0b6670",
+   "tin": "#ffe08a"
   },
   {
    "id": "piano",
@@ -71,7 +83,9 @@
     "piano"
    ],
    "url": "https://salvagzpr.github.io/piano/",
-   "ico": "https://salvagzpr.github.io/piano/icono-192.png"
+   "ico": "https://salvagzpr.github.io/piano/icono-192.png",
+   "col": "#121214",
+   "tin": "#f7d331"
   },
   {
    "id": "widget-vocabulario",
@@ -79,7 +93,10 @@
    "tipo": "Widget",
    "repos": [
     "widget-vocabulario"
-   ]
+   ],
+   "col": "#c81e5b",
+   "tin": "#fff0f4",
+   "ico": "https://salvagzpr.github.io/mis-aplicaciones/arte/vocabulario.svg"
   },
   {
    "id": "widget-noticias",
@@ -87,7 +104,10 @@
    "tipo": "Widget",
    "repos": [
     "widget-noticias"
-   ]
+   ],
+   "col": "#e9e3d6",
+   "tin": "#1a1713",
+   "ico": "https://salvagzpr.github.io/mis-aplicaciones/arte/noticias.svg"
   },
   {
    "id": "widget-tiempo",
@@ -95,7 +115,10 @@
    "tipo": "Widget",
    "repos": [
     "widget-tiempo"
-   ]
+   ],
+   "col": "#ffb02e",
+   "tin": "#3b1d00",
+   "ico": "https://salvagzpr.github.io/mis-aplicaciones/arte/tiempo.svg"
   },
   {
    "id": "mis-aplicaciones",
@@ -105,7 +128,9 @@
     "mis-aplicaciones"
    ],
    "url": "https://salvagzpr.github.io/mis-aplicaciones/",
-   "ico": "https://salvagzpr.github.io/mis-aplicaciones/icono-192.png"
+   "ico": "https://salvagzpr.github.io/mis-aplicaciones/arte/chispa.svg",
+   "col": "#ff5a2b",
+   "tin": "#1b0d06"
   },
   {
    "id": "otro",

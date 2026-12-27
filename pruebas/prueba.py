@@ -7,6 +7,9 @@ class M(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a):pass
 sv=http.server.ThreadingHTTPServer(('127.0.0.1',8790),functools.partial(M,directory=str(R)));threading.Thread(target=sv.serve_forever,daemon=True).start()
 O='http://127.0.0.1:8790/';G='https://script.google.com/macros/s/prueba/exec'
+def icono(r):   # iconos reales si los repositorios están al lado; si no, el propio
+    p=U.urlparse(r.request.url).path.strip('/').split('/',1);f=R/p[1] if p[0]=='mis-aplicaciones' else R.parent/'src'/p[0]/p[1]
+    f=f if f.exists() else R/'icono-192.png';r.fulfill(path=str(f),content_type='image/svg+xml' if f.suffix=='.svg' else 'image/png')
 def puente(r):
     try:r.fulfill(body=W.urlopen(W.Request('http://127.0.0.1:8791/',data=r.request.post_data.encode())).read().decode(),headers={'Access-Control-Allow-Origin':'*'},content_type='application/json')
     except Exception:r.abort()
@@ -15,20 +18,28 @@ try:
     b=p.chromium.launch(channel='chrome',args=['--no-sandbox'])
     for nom,vp,osc in[('movil',(390,844),0),('oscuro',(390,844),1),('ancho',(1280,800),0)]:
         c=b.new_context(viewport=dict(width=vp[0],height=vp[1]),color_scheme='dark' if osc else 'light',locale='es-ES',timezone_id='Europe/Madrid');g=c.new_page();er=[];g.on('pageerror',lambda e:er.append(str(e)))
-        c.route('https://script.google.com/**',puente);c.route('https://salvagzpr.github.io/**',lambda r:r.fulfill(path=str(R/'icono-192.png')))
-        g.goto(O);assert g.locator('#con').get_attribute('open') is not None and g.locator('#apps li').count()==0
+        c.route('https://script.google.com/**',puente);c.route('https://salvagzpr.github.io/**',icono)
+        g.goto(O);assert g.locator('#con').get_attribute('open') is not None and g.locator('#apps li').count()==0 and not g.locator('#idea').is_visible()
         if nom=='movil':g.screenshot(path=cap/'0-sin-enlace.png')
-        g.fill('#enl',O+'#enlace='+U.quote(G+'|'+'c'*64,safe=''));g.click('#une');g.wait_for_selector('[data-app=garaje]')
-        assert g.locator('#con').get_attribute('open') is None and not g.locator('#cop').is_visible();g.wait_for_timeout(300);g.screenshot(path=cap/f'1-{nom}.png')
+        g.fill('#enl',O+'#enlace='+U.quote(G+'|'+'c'*64,safe=''));g.click('#une');g.wait_for_selector('.carta[data-app=garaje]')
+        assert g.locator('#con').get_attribute('open') is None and not g.locator('#cop').is_visible();g.wait_for_timeout(700);g.evaluate('scrollTo(0,0)');g.screenshot(path=cap/f'1-{nom}.png');g.screenshot(path=cap/f'1-{nom}-entera.png',full_page=True)
         assert g.evaluate('document.documentElement.scrollWidth<=innerWidth')
-        g.click('[data-app=garaje]');g.fill('#txt','Avisar <b>por</b> kilómetros '+nom);g.click('[data-envia]');g.get_by_text('Nota enviada a GitHub.').wait_for();assert g.locator('#pend li').first.inner_text().startswith('Avisar <b>');g.screenshot(path=cap/f'2-{nom}.png')
+        assert g.evaluate("[...document.querySelectorAll('#apps .tit')].every(e=>e.getBoundingClientRect().width<=e.parentElement.clientWidth+1)"),'un nombre no cabe'
+        # Lanzador: elegir aplicación, reto, borrador que sobrevive y envío
+        g.click('[data-meta=finanzas]');assert 'Finanzas' in g.inner_text('#preg');g.click('#reto');assert 'Finanzas' in g.inner_text('#preg');g.fill('#txt0','Desde la portada '+nom);g.wait_for_timeout(600);g.screenshot(path=cap/f'3-{nom}.png')
+        g.reload();g.wait_for_selector('[data-meta=finanzas]');assert g.input_value('#txt0')=='Desde la portada '+nom and g.get_attribute('[data-meta=finanzas]','aria-pressed')=='true'
+        g.click('#ya');g.wait_for_timeout(330);g.screenshot(path=cap/f'4-{nom}.png');g.get_by_text('Idea enviada a Finanzas.').wait_for();assert g.input_value('#txt0')=='' and 'idea' in g.inner_text('.carta[data-app=finanzas]'),g.inner_text('.carta[data-app=finanzas]')
+        g.locator('#barras button:not(:has(i:only-child:not([style])))').first.click();assert ':' in g.inner_text('#lee')
+        # Ficha
+        g.click('.carta[data-app=garaje]');g.wait_for_selector('#txt');g.wait_for_timeout(600);g.screenshot(path=cap/f'6-{nom}.png');g.fill('#txt','Avisar <b>por</b> kilómetros '+nom);g.click('[data-envia]');g.get_by_text('Idea enviada a Garaje.').wait_for();assert g.locator('#pend li').first.inner_text().startswith('Avisar <b>');g.wait_for_timeout(900);g.screenshot(path=cap/f'2-{nom}.png')
         W.urlopen('http://127.0.0.1:8791/cae');g.fill('#txt','Sin cobertura '+nom);g.click('[data-envia]');g.get_by_text('Guardada en el dispositivo').wait_for();assert g.get_by_text('Pendiente de enviar',exact=True).count()==1
         try:W.urlopen('http://127.0.0.1:8791/cae')
         except Exception:pass
-        g.evaluate("dispatchEvent(new Event('online'))");g.wait_for_function("!DATOS.cola().length");
-        while g.locator('[data-hecha]').count():
-            n=g.locator('[data-hecha]').count();g.locator('[data-hecha]').first.click();g.wait_for_function(f"document.querySelectorAll('[data-hecha]').length<{n}")
-        g.go_back();g.wait_for_timeout(200);assert not g.evaluate("document.querySelector('#dlg').open")
-        g.click('[data-app=garaje]');g.fill('#txt','a medias');g.click('[data-cierra]');g.wait_for_timeout(200);g.goto(O+'?app=garaje');g.wait_for_selector('#txt');assert g.input_value('#txt')=='a medias';assert not er,er;c.close()
+        g.evaluate("dispatchEvent(new Event('online'))");g.wait_for_function("!DATOS.cola().length");antes=g.evaluate("(busca('garaje').h||[]).length")
+        g.locator('[data-no]').first.click();g.get_by_text('Idea descartada.').wait_for();assert g.evaluate("(busca('garaje').h||[]).length")==antes
+        g.locator('[data-hecha]').first.click();g.get_by_text('Idea cumplida.').wait_for();assert g.evaluate("busca('garaje').h.length")==antes+1
+        g.evaluate("document.querySelector('#dlg').scrollTop=9999");g.wait_for_timeout(200);g.screenshot(path=cap/f'5-{nom}.png')
+        g.go_back();g.wait_for_timeout(500);assert not g.evaluate("document.querySelector('#dlg').open")
+        g.click('.carta[data-app=garaje]');g.wait_for_selector('#txt');g.fill('#txt','a medias');g.click('[data-cierra]');g.wait_for_timeout(300);g.goto(O+'?app=garaje');g.wait_for_selector('#txt');assert g.input_value('#txt')=='a medias';assert not er,er;c.close()
     print('Página: correcto')
 finally:sim.kill()

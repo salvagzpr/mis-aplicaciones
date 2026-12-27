@@ -11,7 +11,8 @@ a.equal(post({op:'nota',app:'garaje',t:'Avisar por km\nsegunda línea',id:'abc'}
 a.ok(post({op:'nota',app:'finanzas',t:'x',id:'d'}).ok);a.equal(issues.finanzas[0].title,'x');
 a.ok(!post({op:'nota',app:'no-existe',t:'x',id:'e'}).ok);a.ok(!post({op:'nota',app:'garaje',t:'  ',id:'f'}).ok);
 r=post({op:'todo'}).r;a.equal(app('garaje').p[0].t,'Avisar por km\nsegunda línea');
-a.ok(!post({op:'hecha',r:'notas-aplicaciones',num:99}).ok,'no cierra notas de otras personas');a.ok(post({op:'hecha',r:'notas-aplicaciones',num:n.r.num}).ok);r=post({op:'todo'}).r;a.equal(app('garaje').p.length,0);
+a.ok(!post({op:'hecha',r:'notas-aplicaciones',num:99}).ok,'no cierra notas de otras personas');a.ok(post({op:'hecha',r:'notas-aplicaciones',num:n.r.num}).ok);r=post({op:'todo',fresco:1}).r;a.equal(app('garaje').p.length,0);a.equal(app('garaje').h.length,1,'cumplida');
+const m=post({op:'nota',app:'garaje',t:'fuera',id:'zz'});a.ok(post({op:'hecha',r:'notas-aplicaciones',num:m.r.num,no:true}).ok);r=post({op:'todo',fresco:1}).r;a.equal(app('garaje').h.length,1,'descartada no cuenta');a.equal(app('garaje').p.length,0);a.equal(app('garaje').act['2026-12-26'],1);
 const w=get(P.VISTA);a.ok(w.ok);a.ok(!JSON.stringify(w).includes('x"}'));a.ok(!w.apps.some(x=>x.id=='otro'));
 a.ok(pet.filter(p=>p.method).every(p=>/\/issues(\/\d+)?$/.test(p.url)),'solo escribe incidencias');
 for(const k in C)delete C[k];P.GITHUB='mala';a.match(post({op:'todo'}).error,/caducado/);
