@@ -16,6 +16,14 @@
 - **Por inventar:** incidencias de `notas-aplicaciones` cuyo título empieza por «[nuevas-apps]». El script las envía como una aplicación más (`nuevas-apps`) y así sirven las mismas operaciones; al widget no se le envían.
 - La respuesta se conserva 5 minutos (25 para el widget). «Actualizar» consulta GitHub al momento.
 
+## Trabajar una idea en su propia conversación
+
+`trabaja()` en `app.js` abre `https://claude.ai/new?q=…` con el encargo (`encargo()`): idea, repositorio, orden de leer `ops` y cierre de la incidencia. No lo envía: lo hace Salvador. Además lo copia al portapapeles, por si el cuadro aparece vacío. Con encargos muy largos solo se copia.
+
+- El enlace está documentado por Anthropic para la aplicación de ordenador (https://support.claude.com/en/articles/14729294). En Android solo documenta los de Code (`https://claude.ai/code/new?repo=…&q=…`, https://support.claude.com/en/articles/14898120).
+- La conversación es siempre nueva: la continuidad está en los `.md` del repositorio, no en el chat.
+- Para subir cambios desde un chat hace falta el Chrome del ordenador encendido y conectado a Claude.
+
 ## Notas sin cobertura
 
 La nota se guarda en el dispositivo y se envía al recuperar la conexión, al volver a abrir la aplicación o cada 30 segundos. Lleva un identificador para que el script no la duplique si se reenvía en las 6 horas siguientes.
