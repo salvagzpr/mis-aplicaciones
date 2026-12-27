@@ -1,5 +1,6 @@
 # Decisiones
 
+- 27/12/2026. «Por inventar» (idea de Salvador anotada en la aplicación): se guarda en `notas-aplicaciones` y no en un repositorio nuevo, porque la llave ya tiene permiso y no hay código que guardar. Descartado crear el repositorio desde la aplicación: exigiría ampliar los permisos de la llave.
 - 26/12/2026. Aplicación, y no solo widget: los widgets no permiten escribir con comodidad ni guardar notas sin cobertura. El widget muestra la lista y abre la ficha.
 - 26/12/2026. Llave de GitHub en el script y no en el navegador (elegido por Salvador): todas las páginas de `salvagzpr.github.io` comparten almacenamiento, y la llave puede leer repositorios privados.
 - 26/12/2026. Notas como incidencias y no como archivos: no chocan con los cambios de código, se pueden cerrar y la llave no necesita permiso para escribir código.

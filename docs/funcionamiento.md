@@ -13,6 +13,7 @@
 - **Pulso:** confirmaciones de los últimos 30 días, hasta 100 por repositorio, sin tareas automáticas.
 - **Ideas cumplidas:** incidencias cerradas como completadas, las 30 últimas.
 - **Notas:** incidencias abiertas creadas por `salvagzpr`. Las de otras personas no se muestran.
+- **Por inventar:** incidencias de `notas-aplicaciones` cuyo título empieza por «[nuevas-apps]». El script las envía como una aplicación más (`nuevas-apps`) y así sirven las mismas operaciones; al widget no se le envían.
 - La respuesta se conserva 5 minutos (25 para el widget). «Actualizar» consulta GitHub al momento.
 
 ## Notas sin cobertura

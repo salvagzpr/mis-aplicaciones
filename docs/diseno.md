@@ -6,6 +6,7 @@ Objetivo: que abrirla dé ganas de mejorar algo. No es un listado de repositorio
 - **Si una aplicación cambia de icono**, cambiar también `col` y `tin` en el catálogo: Garaje pasó de rojo a azul noche el 27/12/2026.
 - **Contraste:** `tin` sobre `col`, 4,5:1 o más. Los botones llenos invierten los dos.
 - **Lanzador (portada):** toma el color de la aplicación elegida. La idea va antes que la lista, porque es lo que se pierde si no se anota.
+- **Por inventar:** franja verde lima a sangre con semillas de contorno irregular que cambian despacio (`vivero()` en `app.js`). No son fichas a propósito: una idea sin aplicación todavía no tiene forma. El tamaño de la letra depende de lo largo que sea el texto.
 - **Baraja:** tarjetas solapadas por orden de último trabajo; la primera, más alta.
 - **Tipografía:** Anybody (OFL, `docs/OFL-Anybody.txt`), servida desde aquí. Su eje de anchura hace que cada nombre llene su tarjeta: `ajusta()` en `app.js`. Textos corrientes, letra del sistema.
 - **Movimiento:** la idea vuela hasta su aplicación y la tarjeta se abre en ficha. Con «reducir movimiento» no hay animaciones.
