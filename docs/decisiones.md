@@ -5,6 +5,7 @@
 - 26/12/2026. Notas como incidencias y no como archivos: no chocan con los cambios de código, se pueden cerrar y la llave no necesita permiso para escribir código.
 - 26/12/2026. Notas de los proyectos públicos en `notas-aplicaciones`, privado (elegido por Salvador).
 - 26/12/2026. `NOVEDADES.md` en cada proyecto: las confirmaciones hechas desde la web se llaman «Add files via upload» y no dicen qué cambió.
+- 27/12/2026. Comprobado con datos reales: lectura de los repositorios, envío y cierre de notas en Chrome de ordenador, y respuesta para el widget. El widget solo se ha probado con el comprobador.
 
 # Pendientes
 

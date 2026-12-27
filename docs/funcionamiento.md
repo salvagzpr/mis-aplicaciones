@@ -4,6 +4,8 @@
 - **Script de Google** (`script/`): habla con GitHub. POST con `CLAVE`: `todo`, `nota`, `hecha`. GET con `VISTA`: nombres, fechas, último cambio y número de notas, para el widget.
 - **Catálogo:** `catalogo.json` en el repositorio privado `notas-aplicaciones`. Un repositorio que no figure allí aparece solo con su nombre. `tipo: "Proyecto"` lo lleva a «Otros proyectos»; `ocultos` lo quita.
 
+- **Widget** (`widget/`): https://claude.ai/artifact/9h4bFrpbSHHsX2GMHC4QWs, en la cuenta de Claude de la empresa. Solo recibe nombres, fechas, último cambio y número de notas. Tocar una fila abre su ficha en la aplicación. La copia de aquí lleva `DIRECCION_DEL_SCRIPT` y `CLAVE_VISTA` en lugar de los valores reales: manda lo publicado.
+
 ## De dónde sale cada dato
 
 - **Último trabajo:** la confirmación más reciente de los repositorios del proyecto. No cuentan las que empiezan por `[mantenimiento]`, las que llevan `[skip ci]` ni las de tareas automáticas.
