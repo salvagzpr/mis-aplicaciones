@@ -1,6 +1,6 @@
 # Funcionamiento
 
-- **Página** (`index.html`, `app.js`, `datos.js`, `sw.js`): pantalla. Guarda en el dispositivo el enlace, la última lista, los borradores y las notas sin enviar (claves `mia-*`).
+- **Página** (`index.html`, `estilo.css`, `app.js`, `datos.js`, `sw.js`): pantalla. Guarda en el dispositivo el enlace, la última lista, los borradores y las notas sin enviar (claves `mia-*`).
 - **Script de Google** (`script/`): habla con GitHub. POST con `CLAVE`: `todo`, `nota`, `hecha`. GET con `VISTA`: nombres, fechas, último cambio y número de notas, para el widget.
 - **Catálogo:** `catalogo.json` en el repositorio privado `notas-aplicaciones`. Un repositorio que no figure allí aparece solo con su nombre. `tipo: "Proyecto"` lo lleva a «Otros proyectos»; `ocultos` lo quita.
 
@@ -10,6 +10,8 @@
 
 - **Último trabajo:** la confirmación más reciente de los repositorios del proyecto. No cuentan las que empiezan por `[mantenimiento]`, las que llevan `[skip ci]` ni las de tareas automáticas.
 - **Qué ha cambiado:** `NOVEDADES.md` del primer repositorio de cada proyecto. Si no existe, los mensajes de las confirmaciones, salvo los automáticos («Add files via upload»).
+- **Pulso:** confirmaciones de los últimos 30 días, hasta 100 por repositorio, sin tareas automáticas.
+- **Ideas cumplidas:** incidencias cerradas como completadas, las 30 últimas.
 - **Notas:** incidencias abiertas creadas por `salvagzpr`. Las de otras personas no se muestran.
 - La respuesta se conserva 5 minutos (25 para el widget). «Actualizar» consulta GitHub al momento.
 

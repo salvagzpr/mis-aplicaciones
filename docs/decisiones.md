@@ -6,6 +6,9 @@
 - 26/12/2026. Notas de los proyectos públicos en `notas-aplicaciones`, privado (elegido por Salvador).
 - 26/12/2026. `NOVEDADES.md` en cada proyecto: las confirmaciones hechas desde la web se llaman «Add files via upload» y no dicen qué cambió.
 - 27/12/2026. Comprobado con datos reales: lectura de los repositorios, envío y cierre de notas en Chrome de ordenador, y respuesta para el widget. El widget solo se ha probado con el comprobador.
+- 27/12/2026. Salvador ya la usa en el móvil y la ve útil, pero el diseño le pareció simplón y poco estimulante para desarrollar mejoras. Rediseño completo: la portada pasa de lista a lanzador de ideas. Ver `diseno.md`.
+- 27/12/2026. «Descartar» además de «Hecha»: en GitHub se cierra como «not planned» y no cuenta como cumplida.
+- 27/12/2026. Los retos son una lista fija en `app.js`: sin IA y sin coste.
 
 # Pendientes
 
