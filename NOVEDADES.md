@@ -1,5 +1,11 @@
 # Novedades
 
+## 27/12/2026 · Por inventar: ideas de aplicaciones nuevas
+- Primer dibujo de la tira de la portada: anota aplicaciones que aún no existen.
+- Quedan en la franja «Por inventar» como semillas de formas y colores distintos. Al tocar una se abre su texto completo.
+- «Dame un reto» tiene preguntas propias para encontrar aplicaciones nuevas.
+- Cada idea se marca como «Ya existe» o se descarta.
+
 ## 27/12/2026 · Rediseño: cada aplicación, con su color
 - La portada empieza por la idea: elija la aplicación, escríbala o díctela, y láncela.
 - «Dame un reto» propone una pregunta para encontrar mejoras.
