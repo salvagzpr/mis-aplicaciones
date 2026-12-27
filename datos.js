@@ -14,7 +14,7 @@ return{hay:()=>!!E,datos:()=>D,cola:id=>cola.filter(c=>!id||c.app==id),error:()=
   enlace:()=>E?location.origin+location.pathname+'#enlace='+encodeURIComponent(E.u+'|'+E.k):'',
   conecta(t){const n=lee(t);if(!n)return false;P('mia-enlace',E=n);return true},
   nota(app,t){const antes=cola;cola=[...cola,{id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),app,t,f:new Date().toISOString()}];if(!P('mia-cola',cola)){cola=antes;return false}cambia();return true},
-  async hecha(x){await pide('hecha',{r:x.r,num:x.num});for(const a of D.apps)a.p=a.p.filter(y=>!(y.r==x.r&&y.num==x.num));P('mia-datos',D);cambia()},
+  async hecha(x,no){await pide('hecha',{r:x.r,num:x.num,no:!!no});for(const a of D.apps){const y=a.p.find(y=>y.r==x.r&&y.num==x.num);if(!y)continue;a.p=a.p.filter(z=>z!=y);if(!no)a.h=[{...y,f:new Date().toISOString()},...(a.h||[])]}P('mia-datos',D);cambia()},
   async trae(fresco){if(!E)return;if(!await envia())return;try{D=await pide('todo',{fresco:!!fresco});P('mia-datos',D);error=''}catch(e){error=dice(e)}cambia()}}
 })();
 addEventListener('online',()=>DATOS.envia());

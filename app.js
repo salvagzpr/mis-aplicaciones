@@ -1,46 +1,95 @@
 const $=s=>document.querySelector(s),h=t=>String(t??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-const web=u=>/^https:\/\//.test(u||'')?h(u):'';
+const web=u=>/^https:\/\//.test(u||'')?h(u):'',G=(k,d='')=>{try{return localStorage.getItem(k)??d}catch{return d}},P=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}};
+const calma=matchMedia('(prefers-reduced-motion:reduce)');
 let abierta=null,tm;const di=t=>{const m=$('#msg');m.textContent=t;m.hidePopover();m.showPopover();clearTimeout(tm);tm=setTimeout(()=>m.hidePopover(),3500)};
 const medianoche=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
 const fecha=f=>/^\d{4}-\d\d-\d\d$/.test(f)?new Date(f+'T12:00'):new Date(f);
 const larga=f=>fecha(f).toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'});
+const clave=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 function hace(f){const d=fecha(f),n=Math.round((medianoche(new Date)-medianoche(d))/864e5);return n<=0?'Hoy, '+d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):n==1?'Ayer':n<7?`Hace ${n} días`:d.toLocaleDateString('es-ES',{day:'numeric',month:'short',...(d.getFullYear()!=new Date().getFullYear()?{year:'numeric'}:{})})}
-const icono=a=>`<span class="ico" aria-hidden="true">${web(a.ico)?`<img src="${web(a.ico)}" alt="" loading="lazy">`:h(a.n[0])}</span>`;
-const cuantas=a=>a.p.length+DATOS.cola(a.id).length;
-const fila=a=>{const n=cuantas(a);return`<li><button class="it" data-app="${h(a.id)}">${icono(a)}<b>${h(a.n)}</b><time datetime="${h(a.ult)}">${hace(a.ult)}</time><span class="que">${h(a.v[0]?.t||'Sin novedades anotadas')}</span>${n?`<span class="num">${n} ${n==1?'nota':'notas'}</span>`:''}</button></li>`};
+const cuenta=(n,a,b)=>n+' '+(n==1?a:b);
 
-function pinta(){
-  const D=DATOS.datos(),l=D?.apps||[],foco=document.activeElement?.dataset?.app;
-  $('#apps').innerHTML=l.filter(a=>a.tipo!='Proyecto').map(fila).join('');const p=l.filter(a=>a.tipo=='Proyecto');$('#otros').hidden=!p.length;$('#proy').innerHTML=p.map(fila).join('');
-  if(foco&&!$('#dlg').open)document.querySelector(`[data-app="${CSS.escape(foco)}"]`)?.focus();
+// ---------- Color y dibujo: del catálogo; si faltan, uno fijo según el nombre ----------
+const PAL=[['#5b2bd6','#f4edff'],['#006b5c','#d5fff2'],['#b3261e','#ffe9e0'],['#00529b','#e2f3ff'],['#8a3b00','#ffeedd'],['#a01378','#ffe6f6']],HEX=/^#[0-9a-f]{6}$/i;
+const tono=a=>HEX.test(a.col||'')&&HEX.test(a.tin||'')?[a.col,a.tin]:PAL[[...a.id].reduce((s,c)=>s+c.charCodeAt(0),0)%PAL.length];
+const col=a=>{const[c,t]=tono(a);return`--c:${c};--t:${t}`};
+const dib=(a,c='dib')=>web(a.ico)?`<img class="${c}" src="${web(a.ico)}" alt="">`:`<span class="let" aria-hidden="true">${h(a.n[0])}</span>`;
+const ico=a=>`<span class="ico" style="${col(a)}">${web(a.ico)?`<img src="${web(a.ico)}" alt="">`:h(a.n[0])}</span>`;
+const apps=()=>(DATOS.datos()?.apps||[]),mias=()=>apps().filter(a=>a.tipo!='Proyecto'),busca=id=>apps().find(a=>a.id==id);
+const cuantas=a=>a.p.length+DATOS.cola(a.id).length;
+// El nombre llena su hueco: primero se ensancha o estrecha la letra y, si no basta, cambia el cuerpo.
+function ajusta(e,max,min=22){const w=e.parentElement.clientWidth;if(!w)return;let s=max;const ancho=x=>{e.style.fontStretch=x+'%';return e.getBoundingClientRect().width};
+  for(;;s-=2){e.style.fontSize=s+'px';if(ancho(56)<=w||s<=min)break}let a=56,b=145;for(let i=0;i<7;i++){const m=(a+b)/2;ancho(m)<=w?a=m:b=m}e.style.fontStretch=Math.floor(a)+'%'}
+const ajustaTodo=()=>{document.querySelectorAll('.carta .tit').forEach((e,i)=>ajusta(e,e.closest('#apps li:first-child')?58:40));const f=$('#dlg .tit');if(f)ajusta(f,innerWidth<760?74:96)};
+
+const carta=a=>{const n=cuantas(a);return`<li><button class="carta" data-app="${h(a.id)}" style="${col(a)}">${dib(a)}<div><span class="tit">${h(a.n)}</span><span class="que">${h(a.v[0]?.t||'Sin novedades anotadas')}</span><span class="pie"><time datetime="${h(a.ult)}">${hace(a.ult)}</time>${n?`<span class="num">${cuenta(n,'idea','ideas')}</span>`:''}</span></div></button></li>`};
+
+// ---------- Lanzador de ideas ----------
+let meta=G('mia-meta'),reto='';
+const RETOS=['¿Qué quitaría de {}?','¿Qué hace en {} más de una vez por semana?','Si {} solo tuviera un botón, ¿cuál sería?','¿Qué le molestó la última vez que usó {}?','¿Qué dato le falta a {}?','¿Cómo sería {} con una sola mano?','¿Qué debería avisarle {} sin que lo pida?','¿Qué copiaría para {} de su aplicación favorita?','¿Qué podría hacer {} mientras duerme?','¿Qué le enseñaría a un amigo de {}?','¿Qué tarda demasiado en {}?','¿Qué tendría {} si fuera un juego?','¿Qué haría {} sin cobertura, en mitad del campo?','¿Con qué otra aplicación suya hablaría {}?','¿Qué pantalla de {} no abre nunca?','¿Cómo sería {} dentro de un año?','¿Qué haría {} con una foto?','¿Qué podría dictarle a {} en vez de escribir?'];
+function lanzador(){const l=mias();$('#idea').hidden=!l.length;if(!l.length)return;if(!l.some(a=>a.id==meta))meta=l[0].id;const a=busca(meta),[c,t]=tono(a),L=$('#lanza');
+  L.style.setProperty('--c',c);L.style.setProperty('--t',t);document.querySelector('meta[name=theme-color]').content=c;
+  const q=(reto||'¿Qué le falta a {}?').replace('{}',a.n);if($('#preg').textContent!=q)$('#preg').textContent=q;
+  const f=$('#fondo');f.hidden=!web(a.ico);if(web(a.ico)&&f.dataset.id!=a.id){f.dataset.id=a.id;f.src=a.ico;f.style.animation='none';f.offsetWidth;f.style.animation=''}
+  const T=$('#tira'),firma=l.map(a=>a.id+a.ico).join();if(T.dataset.f!=firma){T.dataset.f=firma;T.innerHTML=l.map(a=>`<button data-meta="${h(a.id)}" aria-label="${h(a.n)}">${ico(a)}</button>`).join('')}
+  T.querySelectorAll('button').forEach(b=>{const si=b.dataset.meta==meta;if(si&&T.dataset.m!=meta){T.dataset.m=meta;T.scrollLeft=b.offsetLeft-T.clientWidth/2+28}b.setAttribute('aria-pressed',si)})}
+function vuela(de,a,t){if(calma.matches||!de||!a)return;const x=de.getBoundingClientRect(),y=a.getBoundingClientRect(),e=document.createElement('div');e.className='vuela';e.textContent=t.slice(0,140);const w=Math.min(x.width,280);e.style.cssText=`left:${x.left}px;top:${x.top}px;width:${w}px;max-height:110px`;(a.closest('dialog')||document.body).append(e);
+  const dx=y.left+y.width/2-x.left-w/2,dy=y.top+y.height/2-x.top-e.offsetHeight/2;e.animate([{transform:'none',offset:0},{transform:'translateY(-46px) rotate(-7deg) scale(1.04)',offset:.35,easing:'cubic-bezier(.6,0,.9,.4)'},{transform:`translate(${dx}px,${dy}px) rotate(16deg) scale(.08)`,opacity:.9}],{duration:760,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>{e.remove();a.animate([{scale:1},{scale:1.18},{scale:1}],{duration:320})};navigator.vibrate?.(18)}
+async function lanza(id,campo,b,destino,borrador){const t=campo.value.trim();if(!t)return campo.focus();if(!DATOS.nota(id,t))return di('No se ha podido guardar: el dispositivo no tiene espacio.');
+  vuela(campo,destino(),t);campo.value='';P(borrador,'');reto='';lanzador();b.disabled=true;await DATOS.envia();b.disabled=false;di(DATOS.cola(id).length?'Guardada en el dispositivo. Se enviará cuando se pueda.':`Idea enviada a ${busca(id).n}.`)}
+// Dictado del navegador: el audio lo transcribe el servicio de voz del propio navegador.
+const Voz=window.SpeechRecognition||window.webkitSpeechRecognition;let oye=null;$('#voz').hidden=!Voz;
+$('#voz').onclick=()=>{if(oye)return oye.stop();const c=$('#txt0'),antes=c.value.trim();oye=new Voz();oye.lang='es-ES';oye.interimResults=true;oye.onresult=e=>{c.value=(antes?antes+' ':'')+[...e.results].map(r=>r[0].transcript).join('');P('mia-borrador-inicio',c.value)};
+  oye.onerror=e=>di(e.error=='not-allowed'?'El navegador no tiene permiso para usar el micrófono.':e.error=='no-speech'?'No se ha oído nada. Pruebe otra vez.':'No se ha podido dictar.');oye.onend=()=>{oye=null;$('#voz').textContent='Dictar'};$('#voz').textContent='Parar';oye.start()};
+
+// ---------- Pulso ----------
+let dia=null;
+function pulso(){const l=apps().filter(a=>a.act&&Object.keys(a.act).length);$('#pulso').hidden=!l.length;if(!l.length)return;const hoy=medianoche(new Date),ds=Array.from({length:30},(_,i)=>{const d=new Date(hoy);d.setDate(d.getDate()-29+i);return clave(d)});
+  const por=ds.map(d=>l.filter(a=>a.act[d]).map(a=>[a,a.act[d]]).sort((x,y)=>y[1]-x[1])),top=Math.max(4,...por.map(x=>x.length));if(!ds.includes(dia))dia=null;
+  let r=0;for(let i=por[29].length?29:28;i>=0&&por[i].length;i--)r++;
+  const que=i=>por[i].length?por[i].map(([a])=>a.n).join(', '):'sin cambios',i=dia?ds.indexOf(dia):-1,corta=d=>fecha(d).toLocaleDateString('es-ES',{day:'numeric',month:'short'});
+  $('#lee').textContent=i>=0?corta(dia)+': '+que(i):r>1?`${r} días seguidos creando`:cuenta(por.filter(x=>x.length).length,'día','días')+' de trabajo en 30';
+  $('#barras').innerHTML=por.map((x,j)=>`<button data-dia="${ds[j]}" aria-pressed="${ds[j]==dia}"${j==29?' class="hoy"':''} aria-label="${h(corta(ds[j])+': '+que(j))}">${x.length?x.map(([a])=>`<i style="height:${Math.floor(92/top)-2}px;--b:${tono(a)[0]}"></i>`).join(''):'<i></i>'}</button>`).join('')}
+
+function pinta(){const D=DATOS.datos(),foco=document.activeElement?.dataset?.app;
+  $('#apps').innerHTML=mias().map(carta).join('');const p=apps().filter(a=>a.tipo=='Proyecto');$('#otros').hidden=!p.length;$('#proy').innerHTML=p.map(carta).join('');
+  if(foco&&!$('#dlg').open)document.querySelector(`.carta[data-app="${CSS.escape(foco)}"]`)?.focus();
   const av=[],q=DATOS.cola().length,c=D?.cad?Math.ceil((new Date(D.cad)-Date.now())/864e5):99;
   if(!DATOS.hay())av.push('Abra aquí su enlace personal o péguelo abajo, en «Conexión». Solo hace falta una vez.');else if(!D&&!DATOS.error())av.push('Consultando GitHub…');
-  if(DATOS.error())av.push(DATOS.error());if(q)av.push(q==1?'Hay 1 nota guardada en este dispositivo, pendiente de enviar.':`Hay ${q} notas guardadas en este dispositivo, pendientes de enviar.`);
-  if(c<=20)av.push(c>0?`La llave de GitHub caduca en ${c} ${c==1?'día':'días'}. Hay que crear otra.`:'La llave de GitHub ha caducado. Hay que crear otra.');
+  if(DATOS.error())av.push(DATOS.error());if(q)av.push(q==1?'Hay 1 idea guardada en este dispositivo, pendiente de enviar.':`Hay ${q} ideas guardadas en este dispositivo, pendientes de enviar.`);
+  if(c<=20)av.push(c>0?`La llave de GitHub caduca en ${cuenta(c,'día','días')}. Hay que crear otra.`:'La llave de GitHub ha caducado. Hay que crear otra.');
   $('#aviso').hidden=!av.length;$('#aviso').innerHTML=av.map(x=>`<p>${h(x)}</p>`).join('');$('#act').hidden=!DATOS.hay();
-  if(!DATOS.hay())$('#con').open=true;if(abierta)listas()}
+  if(!DATOS.hay())$('#con').open=true;lanzador();pulso();if(abierta)listas();ajustaTodo()}
 
-function conexion(){$('#conx').innerHTML=(DATOS.hay()?'<p class="mut">Este dispositivo está conectado. Use el enlace solo para conectar otro dispositivo suyo: quien lo tenga puede leer y enviar notas.</p><div class="fila"><button id="cop">Copiar enlace personal</button></div>':'')+'<label for="enl" style="font-size:16px">Pegar un enlace personal</label><input id="enl" autocomplete="off" spellcheck="false"><div class="fila"><button id="une">Conectar</button></div>';
+function conexion(){$('#conx').innerHTML=(DATOS.hay()?'<p>Este dispositivo está conectado. Use el enlace solo para conectar otro dispositivo suyo: quien lo tenga puede leer y enviar notas.</p><div class="fila"><button id="cop">Copiar enlace personal</button></div>':'')+'<label for="enl">Pegar un enlace personal</label><input id="enl" autocomplete="off" spellcheck="false"><div class="fila"><button id="une">Conectar</button></div>';
   if($('#cop'))$('#cop').onclick=async()=>{try{await navigator.clipboard.writeText(DATOS.enlace());di('Enlace copiado.')}catch{di('No se ha podido copiar.')}};
   $('#une').onclick=()=>{if(!DATOS.conecta($('#enl').value))return di('Ese texto no es un enlace personal.');$('#con').open=false;conexion();pinta();DATOS.trae()}}
 
-// ---------- Ficha: primero la nota, después lo pendiente y las versiones ----------
-const borr=id=>'mia-borrador-'+id,busca=id=>DATOS.datos()?.apps.find(a=>a.id==id);
-function abre(id){const a=busca(id);if(!a)return;abierta=id;let b='';try{b=localStorage.getItem(borr(id))||''}catch{}
-  $('#dlg').innerHTML=`<div class="cab">${icono(a)}<h2>${h(a.n)}</h2><button data-cierra>Cerrar</button></div><div class="cu"><section><label>Nueva nota<textarea id="txt" placeholder="Qué añadir, quitar o mejorar">${h(b)}</textarea></label><div class="fila"><button class="pri" data-envia>Enviar a GitHub</button>${web(a.url)?`<a class="bot" href="${web(a.url)}" target="_blank" rel="noopener">Abrir aplicación</a>`:''}</div></section><section id="pend"></section><section id="vers"></section><p><a class="mut" href="https://github.com/salvagzpr/${h(a.repo)}" target="_blank" rel="noopener">Ver el repositorio en GitHub</a></p></div>`;
-  listas();if(!$('#dlg').open){$('#dlg').showModal();history.pushState({f:1},'')}$('#dlg').scrollTop=0;
-  $('#txt').oninput=e=>{try{localStorage.setItem(borr(id),e.target.value)}catch{}}}
-function listas(){const a=busca(abierta);if(!a||!$('#pend'))return;const q=DATOS.cola(a.id);
-  $('#pend').innerHTML=a.p.length+q.length?`<h3>Notas pendientes</h3><ul class="notas">${q.map(x=>`<li><div><p>${h(x.t)}</p><small>Pendiente de enviar</small></div></li>`).join('')}${a.p.map(x=>`<li><div><p>${h(x.t)}</p><small>${hace(x.f)}</small></div><button data-hecha="${x.num}" data-r="${h(x.r)}">Hecha</button></li>`).join('')}</ul>`:'';
-  $('#vers').innerHTML=`<h3>Últimas versiones</h3><p class="mut">Último trabajo: ${larga(a.ult)}.${a.sin?' Hay cambios posteriores a la última versión anotada.':''}</p>${a.v.length?`<ul class="ver">${a.v.map(v=>`<li><small>${larga(v.f)}</small><b>${h(v.t)}</b>${v.c.length?`<ul>${v.c.map(c=>`<li>${h(c)}</li>`).join('')}</ul>`:''}</li>`).join('')}</ul>`:'<p>Este proyecto aún no anota sus novedades.</p>'}`}
+// ---------- Ficha: primero la idea, después lo pendiente, lo cumplido y las versiones ----------
+const borr=id=>'mia-borrador-'+id;
+function llena(id){const a=busca(id);abierta=id;$('#dlg').style.cssText=col(a);
+  $('#dlg').innerHTML=`<div class="fcab">${dib(a)}<button data-cierra>Cerrar</button><div class="cajt"><h2 class="tit" style="font-weight:900">${h(a.n)}</h2></div></div><div class="cu"><section><label>Nueva idea<textarea id="txt" placeholder="Qué añadir, quitar o mejorar">${h(G(borr(id)))}</textarea></label><div class="fila"><button class="lleno" data-envia>Lanzar idea</button>${web(a.url)?`<a class="bot suave" href="${web(a.url)}" target="_blank" rel="noopener">Abrir aplicación</a>`:''}</div></section><section id="pend"></section><section id="vers"></section><section id="cump"></section><p><a style="color:inherit" href="https://github.com/salvagzpr/${h(a.repo)}" target="_blank" rel="noopener">Ver el repositorio en GitHub</a></p></div>`;
+  listas();$('#txt').oninput=e=>P(borr(id),e.target.value)}
+function abre(id,de){if(!busca(id))return;const va=()=>{llena(id);if(!$('#dlg').open){$('#dlg').showModal();history.pushState({f:1},'')}$('#dlg').scrollTop=0;$('#dlg').focus();ajustaTodo()};
+  if(!de||!document.startViewTransition||calma.matches)return va();de.style.viewTransitionName='carta';const t=document.startViewTransition(()=>{de.style.viewTransitionName='';va();$('#dlg').style.viewTransitionName='carta'});t.finished.finally(()=>$('#dlg').style.viewTransitionName='')}
+let cumAb=false;
+function listas(){const a=busca(abierta);if(!a||!$('#pend'))return;const q=DATOS.cola(a.id),H=a.h||[];cumAb=$('#cump details')?.open??false;
+  $('#pend').innerHTML=a.p.length+q.length?`<h3>${cuenta(a.p.length+q.length,'idea en espera','ideas en espera')}</h3><ul class="notas">${q.map(x=>`<li><p>${h(x.t)}</p><small>Pendiente de enviar</small></li>`).join('')}${a.p.map(x=>`<li><p>${h(x.t)}</p><div class="fila"><small>${hace(x.f)}</small><button data-no="${x.num}" data-r="${h(x.r)}">Descartar</button><button class="lleno" data-hecha="${x.num}" data-r="${h(x.r)}">Hecha</button></div></li>`).join('')}</ul>`:'';$('#pend').hidden=!(a.p.length+q.length);
+  $('#cump').hidden=!H.length;$('#cump').innerHTML=H.length?`<details${cumAb?' open':''}><summary>${cuenta(H.length,'idea cumplida','ideas cumplidas')}</summary><ul class="cumplidas">${H.map(x=>`<li><p>${h(x.t)}</p><small>${hace(x.f)}</small></li>`).join('')}</ul></details>`:'';
+  $('#vers').innerHTML=`<h3>Últimas versiones</h3><p>Último trabajo: ${larga(a.ult)}.${a.sin?' Hay cambios posteriores a la última versión anotada.':''}</p>${a.v.length?`<ul class="ver">${a.v.map(v=>`<li><small>${larga(v.f)}</small><b>${h(v.t)}</b>${v.c.length?`<ul>${v.c.map(c=>`<li>${h(c)}</li>`).join('')}</ul>`:''}</li>`).join('')}</ul>`:'<p>Este proyecto aún no anota sus novedades.</p>'}`}
 
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.app)abre(d.app);else if('cierra'in d)$('#dlg').close();
-  else if('envia'in d){const id=abierta,t=$('#txt').value.trim();if(!t)return $('#txt').focus();if(!DATOS.nota(id,t))return di('No se ha podido guardar: el dispositivo no tiene espacio.');$('#txt').value='';try{localStorage.removeItem(borr(id))}catch{}
-    b.disabled=true;await DATOS.envia();b.disabled=false;di(DATOS.cola(id).length?'Guardada en el dispositivo. Se enviará cuando se pueda.':'Nota enviada a GitHub.')}
-  else if(d.hecha){b.disabled=true;try{await DATOS.hecha({r:d.r,num:+d.hecha});di('Nota marcada como hecha.')}catch(x){b.disabled=false;di(x.message=='Failed to fetch'?'Sin conexión. Inténtelo más tarde.':x.message)}}});
+  if(d.app)abre(d.app,b);else if('cierra'in d)$('#dlg').close();
+  else if(d.meta){meta=d.meta;P('mia-meta',meta);$('#tira').dataset.m=meta;lanzador();b.scrollIntoView({inline:'center',block:'nearest',behavior:calma.matches?'auto':'smooth'})}
+  else if(d.dia){dia=dia==d.dia?null:d.dia;pulso();document.querySelector(`[data-dia="${d.dia}"]`)?.focus({preventScroll:true})}
+  else if('envia'in d)lanza(abierta,$('#txt'),b,()=>$('#dlg .dib,#dlg .let'),borr(abierta));
+  else if(d.hecha||d.no){const no=!!d.no,x={r:d.r,num:+(d.hecha||d.no)};b.disabled=true;try{await DATOS.hecha(x,no);if(!no)navigator.vibrate?.(18);di(no?'Idea descartada.':'Idea cumplida.')}catch(x){b.disabled=false;di(x.message=='Failed to fetch'?'Sin conexión. Inténtelo más tarde.':x.message)}}});
+$('#ya').onclick=e=>lanza(meta,$('#txt0'),e.currentTarget,()=>$('#tira [aria-pressed=true]'),'mia-borrador-inicio');
+$('#reto').onclick=()=>{let n;do n=RETOS[Math.random()*RETOS.length|0];while(n==reto);reto=n;lanzador();if(!calma.matches)$('#preg').animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:300,easing:'cubic-bezier(.2,.9,.25,1)'})};
+$('#txt0').value=G('mia-borrador-inicio');$('#txt0').oninput=e=>P('mia-borrador-inicio',e.target.value);
 $('#dlg').addEventListener('close',()=>{abierta=null;if(history.state?.f)history.back()});addEventListener('popstate',()=>{if($('#dlg').open)$('#dlg').close()});
-$('#act').onclick=async e=>{const b=e.target;b.disabled=true;b.textContent='Consultando…';await DATOS.trae(true);b.disabled=false;b.textContent='Actualizar';if(!DATOS.error())di('Actualizado.')};
+$('#act').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Consultando…';await DATOS.trae(true);b.disabled=false;b.textContent='Actualizar';if(!DATOS.error())di('Actualizado.')};
+$('#otros').addEventListener('toggle',ajustaTodo);addEventListener('resize',ajustaTodo);document.fonts?.ready.then(ajustaTodo);
 DATOS.al(pinta);
 (async()=>{conexion();pinta();const id=new URLSearchParams(location.search).get('app');if(id)history.replaceState(null,'',location.pathname);const ya=id&&busca(id);if(ya)abre(id);await DATOS.trae();if(id&&!ya)abre(id)})();
 addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')DATOS.trae()});

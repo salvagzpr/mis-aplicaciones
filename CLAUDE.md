@@ -22,4 +22,5 @@ Proyecto personal de Salvador: ver qué aplicaciones tiene, cuándo trabajó en 
 ## Índice
 
 - `docs/funcionamiento.md`: piezas, datos, seguridad y renovación de la llave.
+- `docs/diseno.md`: lenguaje visual, colores, dibujos y tipografía.
 - `docs/decisiones.md`: historial, descartes y pendientes.
