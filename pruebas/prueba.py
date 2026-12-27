@@ -30,6 +30,16 @@ try:
         g.reload();g.wait_for_selector('[data-meta=finanzas]');assert g.input_value('#txt0')=='Desde la portada '+nom and g.get_attribute('[data-meta=finanzas]','aria-pressed')=='true'
         g.click('#ya');g.wait_for_timeout(330);g.screenshot(path=cap/f'4-{nom}.png');g.get_by_text('Idea enviada a Finanzas.').wait_for();assert g.input_value('#txt0')=='' and 'idea' in g.inner_text('.carta[data-app=finanzas]'),g.inner_text('.carta[data-app=finanzas]')
         g.locator('#barras button:not(:has(i:only-child:not([style])))').first.click();assert ':' in g.inner_text('#lee')
+        # Por inventar: hueco vacío, reto propio, envío y ficha
+        assert g.locator('.semilla').count()==1;g.screenshot(path=cap/f'7-{nom}-vacio.png');g.locator('[data-siembra]').evaluate('e=>e.click()');assert g.inner_text('#preg')=='¿Qué aplicación le falta?';g.wait_for_timeout(700);g.screenshot(path=cap/f'8-{nom}.png');g.click('#reto');assert g.inner_text('#preg')!='¿Qué aplicación le falta?'
+        for i,t in enumerate(['Setas','Un cuaderno de rutas en moto con las gasolineras y los puertos de cada una','Avisarme de los conciertos gratuitos que haya cerca los fines de semana, con la previsión del tiempo y cuánto se tarda en llegar en moto']):
+            g.fill('#txt0',t);g.click('#ya');g.wait_for_function(f"document.querySelectorAll('.semilla').length=={i+2}&&!DATOS.cola().length&&!document.querySelector('#ya').disabled")
+        g.evaluate("document.querySelector('#vivero').scrollIntoView({block:'center'})");g.wait_for_timeout(900);g.screenshot(path=cap/f'7-{nom}.png');assert g.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        assert g.evaluate("[...document.querySelectorAll('.semilla span')].every(e=>e.scrollWidth<=e.clientWidth+1)")
+        g.locator('.semilla').nth(1).evaluate('e=>e.click()');g.wait_for_selector('#txt');g.wait_for_timeout(900);assert not g.locator('#vers').is_visible();g.screenshot(path=cap/f'9-{nom}.png');n0=g.locator('[data-hecha]').count()
+        for _ in range(n0):
+            m=g.locator('[data-hecha]').count();g.locator('[data-no]').first.click();g.wait_for_function(f"document.querySelectorAll('[data-hecha]').length=={m-1}")
+        g.click('[data-cierra]');g.wait_for_timeout(400);assert g.locator('.semilla').count()==1
         # Ficha
         g.click('.carta[data-app=garaje]');g.wait_for_selector('#txt');g.wait_for_timeout(600);g.screenshot(path=cap/f'6-{nom}.png');g.fill('#txt','Avisar <b>por</b> kilómetros '+nom);g.click('[data-envia]');g.get_by_text('Idea enviada a Garaje.').wait_for();assert g.locator('#pend li').first.inner_text().startswith('Avisar <b>');g.wait_for_timeout(900);g.screenshot(path=cap/f'2-{nom}.png')
         W.urlopen('http://127.0.0.1:8791/cae');g.fill('#txt','Sin cobertura '+nom);g.click('[data-envia]');g.get_by_text('Guardada en el dispositivo').wait_for();assert g.get_by_text('Pendiente de enviar',exact=True).count()==1
