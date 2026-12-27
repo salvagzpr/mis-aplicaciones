@@ -14,6 +14,7 @@ function red(p){pet.push(p);const u=p.url.replace('https://api.github.com',''),m
   if(q.startsWith('commits'))return R(200,[{author:{login:'github-actions[bot]'},commit:{committer:{date:'2026-12-26T22:50:00Z'},message:'Banco: leer ING'}},{commit:{author:{name:'x'},committer:{date:'2026-12-26T22:40:00Z'},message:'Enlaza normas [skip ci]'}},{commit:{committer:{date:'2026-12-26T22:30:00Z'},message:'[mantenimiento] Novedades'}},{commit:{committer:{date:r=='garaje'?'2026-12-26T20:52:00Z':'2026-12-'+(10+nombres.indexOf(r)%14)+'T09:00:00Z'},message:r=='widget-tiempo'?'Franja con frase para el próximo cambio':'Add files via upload'}}]);
   if(q.startsWith('issues?'))return R(200,issues[r]||[]);
   if(q=='issues'&&p.method=='post'){const o={number:num++,...JSON.parse(p.payload),user:{login:'salvagzpr'},created_at:new Date().toISOString()};(issues[r]??=[]).unshift(o);return R(201,o)}
+  const v=/^issues\/(\d+)$/.exec(q);if(v&&!p.method){const x=(issues[r]||[]).find(x=>x.number==v[1]);return x?R(200,x):R(404,{})}
   const k=/^issues\/(\d+)$/.exec(q);if(k&&p.method=='patch'){issues[r]=issues[r].filter(x=>x.number!=k[1]);return R(200,{})}
   throw Error('ruta no simulada '+u)}
 const ctx={console,JSON,Object,Array,Date,String,Math,Error,encodeURIComponent,
