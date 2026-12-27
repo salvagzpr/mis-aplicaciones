@@ -116,7 +116,7 @@ const dice_ = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeTyp
 const prop_ = k => PropertiesService.getScriptProperties().getProperty(k);
 function doGet(e) {
   if (!igual_(e && e.parameter && e.parameter.v, prop_('VISTA'))) return dice_({ ok: false, error: 'clave' });
-  try { const o = todo_(false, 1500); return dice_({ ok: true, apps: o.apps.filter(a => a.tipo !== 'Proyecto').map(a => ({ id: a.id, n: a.n, ult: a.ult, t: a.v[0] ? a.v[0].t : '', p: a.p.length, c: a.col, k: a.tin })) }); }
+  try { const o = todo_(false, 1500); return dice_({ ok: true, apps: o.apps.filter(a => a.tipo !== 'Proyecto').map(a => ({ id: a.id, n: a.n, ult: a.ult, t: a.v[0] ? a.v[0].t : '', p: a.p.length, c: a.col, k: a.tin, i: a.ico.replace(/\.svg$/, '.png') })) }); }
   catch (x) { return dice_({ ok: false, error: String(x.message || x) }); }
 }
 function doPost(e) {
