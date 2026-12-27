@@ -58,17 +58,20 @@ function reune_() {
   // Una nota va siempre a un repositorio privado: el suyo, si lo es, o el común.
   apps.forEach(a => { const d = a.notas || a.repos[0]; a.notas = repos[d] && repos[d].private && repos[d].has_issues ? d : NOTAS; });
   const todos = apps.reduce((l, a) => l.concat(a.repos), []), conNotas = apps.map(a => a.notas).concat(NOTAS).filter((x, i, l) => l.indexOf(x) === i);
-  const ps = todos.map(r => pet_('/repos/' + YO + '/' + r + '/commits?per_page=50')).concat(apps.map(a => crudo_('/repos/' + YO + '/' + a.repos[0] + '/contents/NOVEDADES.md')), conNotas.map(r => pet_('/repos/' + YO + '/' + r + '/issues?state=open&per_page=100')));
+  const ps = todos.map(r => pet_('/repos/' + YO + '/' + r + '/commits?per_page=100')).concat(apps.map(a => crudo_('/repos/' + YO + '/' + a.repos[0] + '/contents/NOVEDADES.md')), conNotas.map(r => pet_('/repos/' + YO + '/' + r + '/issues?state=all&per_page=100')));
   const rs = UrlFetchApp.fetchAll(ps), com = {}, inc = {};
   todos.forEach((r, i) => com[r] = json_(rs[i], []).filter(c => !ROBOT.test((c.author || {}).login || '') && !ROBOT.test((c.commit.author || {}).name || '')).map(c => ({ f: c.commit.committer.date, m: c.commit.message.split('\n')[0].slice(0, 140) })));
   conNotas.forEach((r, i) => inc[r] = json_(rs[todos.length + apps.length + i], []).filter(x => !x.pull_request && x.user.login === YO));
+  const cache = CacheService.getScriptCache(), cerrada = (r, x) => x.state === 'closed' || !!cache.get('x-' + r + '-' + x.number), hace30 = dia_(Date.now() - 31 * 864e5);
   apps = apps.map((a, i) => {
     const r = rs[todos.length + i], v = r.getResponseCode() === 200 ? novedades_(r.getContentText('UTF-8')) : [];
     const cs = a.repos.reduce((l, x) => l.concat(com[x]), []).filter(c => !INTERNO.test(c.m)).sort((x, y) => x.f < y.f ? 1 : -1);
     const ult = cs.length ? cs[0].f : repos[a.repos[0]].pushed_at;
     const vs = v.length ? v : cs.filter(c => !GENERICO.test(c.m)).slice(0, 8).map(c => ({ f: dia_(c.f), t: c.m, c: [] }));
-    const pre = '[' + a.id + '] ', ns = (inc[a.notas] || []).filter(x => a.notas !== NOTAS || x.title.indexOf(pre) === 0).map(x => ({ r: a.notas, num: x.number, t: limpia_(x.body) || x.title.replace(pre, ''), f: x.created_at }));
-    return { id: a.id, n: a.n, tipo: a.tipo || 'Aplicación', url: a.url || '', ico: a.ico || '', repo: a.repos[0], notas: a.notas, ult, sin: !!(vs.length && v.length && dia_(ult) > v[0].f), v: vs, p: ns };
+    const pre = '[' + a.id + '] ', suyas = (inc[a.notas] || []).filter(x => a.notas !== NOTAS || x.title.indexOf(pre) === 0), pasa = (x, f) => ({ r: a.notas, num: x.number, t: limpia_(x.body) || x.title.replace(pre, ''), f });
+    const ns = suyas.filter(x => !cerrada(a.notas, x)).map(x => pasa(x, x.created_at)), hs = suyas.filter(x => x.state === 'closed' && x.state_reason !== 'not_planned').map(x => pasa(x, x.closed_at)).sort((x, y) => x.f < y.f ? 1 : -1).slice(0, 30);
+    const act = {}; cs.forEach(c => { const d = dia_(c.f); if (d >= hace30) act[d] = (act[d] || 0) + 1; });
+    return { id: a.id, n: a.n, tipo: a.tipo || 'Aplicación', url: a.url || '', ico: a.ico || '', col: a.col || '', tin: a.tin || '', act, h: hs, repo: a.repos[0], notas: a.notas, ult, sin: !!(vs.length && v.length && dia_(ult) > v[0].f), v: vs, p: ns };
   }).sort((x, y) => x.ult < y.ult ? 1 : -1);
   const h = ini[0].getHeaders(), kc = Object.keys(h).filter(k => k.toLowerCase() === 'github-authentication-token-expiration')[0];
   return { apps, cad: kc ? String(h[kc]).slice(0, 10) : '', al: new Date().toISOString() };
@@ -100,9 +103,11 @@ function hecha_(q) {
   if (!IDOK.test(q.r || '') || !(+q.num > 0)) throw new Error('Nota no válida.');
   const T = todo_(false, 3600), ruta = '/repos/' + YO + '/' + q.r + '/issues/' + (+q.num); if (!T.apps.some(a => a.notas === q.r)) throw new Error('Nota no válida.');
   const x = json_(una_(pet_(ruta)), null); if (!x || x.user.login !== YO || x.pull_request) throw new Error('No encuentro esa nota.');
-  const r = una_(pet_(ruta, { method: 'patch', contentType: 'application/json', payload: JSON.stringify({ state: 'closed' }) }));
+  const r = una_(pet_(ruta, { method: 'patch', contentType: 'application/json', payload: JSON.stringify({ state: 'closed', state_reason: q.no ? 'not_planned' : 'completed' }) }));
   if (r.getResponseCode() !== 200) { json_(r, null); throw new Error('GitHub no ha cerrado la nota.'); }
-  T.apps.forEach(a => a.p = a.p.filter(y => !(y.r === q.r && y.num === +q.num))); guarda_(T); return true;
+  CacheService.getScriptCache().put('x-' + q.r + '-' + (+q.num), '1', 600);   // hasta que GitHub la dé por cerrada en su listado
+  T.apps.forEach(a => { const y = a.p.filter(y => y.r === q.r && y.num === +q.num)[0]; if (!y) return; a.p = a.p.filter(z => z !== y); if (!q.no) (a.h = a.h || []).unshift({ r: y.r, num: y.num, t: y.t, f: new Date().toISOString() }); });
+  guarda_(T); return true;
 }
 
 // ---------- Entradas ----------
@@ -111,7 +116,7 @@ const dice_ = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeTyp
 const prop_ = k => PropertiesService.getScriptProperties().getProperty(k);
 function doGet(e) {
   if (!igual_(e && e.parameter && e.parameter.v, prop_('VISTA'))) return dice_({ ok: false, error: 'clave' });
-  try { const o = todo_(false, 1500); return dice_({ ok: true, apps: o.apps.filter(a => a.tipo !== 'Proyecto').map(a => ({ id: a.id, n: a.n, ult: a.ult, t: a.v[0] ? a.v[0].t : '', p: a.p.length })) }); }
+  try { const o = todo_(false, 1500); return dice_({ ok: true, apps: o.apps.filter(a => a.tipo !== 'Proyecto').map(a => ({ id: a.id, n: a.n, ult: a.ult, t: a.v[0] ? a.v[0].t : '', p: a.p.length, c: a.col, k: a.tin })) }); }
   catch (x) { return dice_({ ok: false, error: String(x.message || x) }); }
 }
 function doPost(e) {
