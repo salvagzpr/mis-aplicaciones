@@ -80,24 +80,29 @@ const limpia_ = t => String(t || '').split(PIE)[0].trim();
 function todo_(fresco, seg) {
   const c = CacheService.getScriptCache();
   if (!fresco) { const n = +c.get('n'); if (n) { const l = Array.from({ length: n }, (_, i) => c.get('t' + i)); if (l.every(Boolean)) { const o = JSON.parse(l.join('')); if (Date.now() - new Date(o.al) < seg * 1000) return o; } } }
-  const o = reune_(), s = JSON.stringify(o), T = 30000, n = Math.ceil(s.length / T), m = { n: String(n) }; for (let i = 0; i < n; i++) m['t' + i] = s.slice(i * T, i * T + T);
-  c.putAll(m, 3600); return o;
+  return guarda_(reune_());
+}
+function guarda_(o) {
+  const s = JSON.stringify(o), T = 30000, n = Math.ceil(s.length / T), m = { n: String(n) }; for (let i = 0; i < n; i++) m['t' + i] = s.slice(i * T, i * T + T);
+  CacheService.getScriptCache().putAll(m, 3600); return o;
 }
 function nota_(q) {
   const t = String(q.t || '').trim().slice(0, 20000), c = CacheService.getScriptCache(); if (!t) throw new Error('La nota está vacía.');
   if (!IDOK.test(q.id || '')) throw new Error('Nota no válida.');
   const ya = c.get('id-' + q.id); if (ya) return JSON.parse(ya);   // el móvil la reenvía si no recibió la respuesta
-  const a = todo_(false, 3600).apps.filter(x => x.id === q.app)[0]; if (!a) throw new Error('No encuentro esa aplicación.');
+  const T = todo_(false, 3600), a = T.apps.filter(x => x.id === q.app)[0]; if (!a) throw new Error('No encuentro esa aplicación.');
   const l = t.split('\n')[0].slice(0, 90), r = una_(pet_('/repos/' + YO + '/' + a.notas + '/issues', { method: 'post', contentType: 'application/json', payload: JSON.stringify({ title: (a.notas === NOTAS ? '[' + a.id + '] ' : '') + l, body: t + PIE }) }));
   if (r.getResponseCode() !== 201) { json_(r, null); throw new Error('GitHub no ha aceptado la nota (' + r.getResponseCode() + ').'); }
-  const j = JSON.parse(r.getContentText('UTF-8')), o = { r: a.notas, num: j.number, t, f: j.created_at }; c.put('id-' + q.id, JSON.stringify(o).slice(0, 90000), 21600); c.remove('n'); return o;
+  const j = JSON.parse(r.getContentText('UTF-8')), o = { r: a.notas, num: j.number, t, f: j.created_at }; c.put('id-' + q.id, JSON.stringify(o).slice(0, 90000), 21600);
+  a.p.unshift(o); guarda_(T); return o;   // GitHub tarda unos segundos en incluirla en su listado: se anota en la copia
 }
 function hecha_(q) {
   if (!IDOK.test(q.r || '') || !(+q.num > 0)) throw new Error('Nota no válida.');
-  if (!todo_(false, 3600).apps.some(a => a.p.some(x => x.r === q.r && x.num === +q.num))) throw new Error('Esa nota ya no está pendiente.');
-  const r = una_(pet_('/repos/' + YO + '/' + q.r + '/issues/' + (+q.num), { method: 'patch', contentType: 'application/json', payload: JSON.stringify({ state: 'closed' }) }));
+  const T = todo_(false, 3600), ruta = '/repos/' + YO + '/' + q.r + '/issues/' + (+q.num); if (!T.apps.some(a => a.notas === q.r)) throw new Error('Nota no válida.');
+  const x = json_(una_(pet_(ruta)), null); if (!x || x.user.login !== YO || x.pull_request) throw new Error('No encuentro esa nota.');
+  const r = una_(pet_(ruta, { method: 'patch', contentType: 'application/json', payload: JSON.stringify({ state: 'closed' }) }));
   if (r.getResponseCode() !== 200) { json_(r, null); throw new Error('GitHub no ha cerrado la nota.'); }
-  CacheService.getScriptCache().remove('n'); return true;
+  T.apps.forEach(a => a.p = a.p.filter(y => !(y.r === q.r && y.num === +q.num))); guarda_(T); return true;
 }
 
 // ---------- Entradas ----------
