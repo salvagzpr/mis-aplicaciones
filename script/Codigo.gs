@@ -6,6 +6,7 @@
  */
 const PAGINA = 'https://salvagzpr.github.io/mis-aplicaciones/';
 const YO = 'salvagzpr', NOTAS = 'notas-aplicaciones', API = 'https://api.github.com';
+const NUEVAS = 'nuevas-apps';   // ideas de aplicaciones que aún no existen: van al repositorio común
 const IDOK = /^[\w.-]{1,60}$/;
 
 /** Se ejecuta a mano al instalar. No cambia claves que ya existan. */
@@ -73,6 +74,9 @@ function reune_() {
     const act = {}; cs.forEach(c => { const d = dia_(c.f); if (d >= hace30) act[d] = (act[d] || 0) + 1; });
     return { id: a.id, n: a.n, tipo: a.tipo || 'Aplicación', url: a.url || '', ico: a.ico || '', col: a.col || '', tin: a.tin || '', act, h: hs, repo: a.repos[0], notas: a.notas, ult, sin: !!(vs.length && v.length && dia_(ult) > v[0].f), v: vs, p: ns };
   }).sort((x, y) => x.ult < y.ult ? 1 : -1);
+  const pn = '[' + NUEVAS + '] ', sn = inc[NOTAS].filter(x => x.title.indexOf(pn) === 0), idea = (x, f) => ({ r: NOTAS, num: x.number, t: limpia_(x.body) || x.title.replace(pn, ''), f });
+  apps.push({ id: NUEVAS, n: 'Por inventar', tipo: 'Nuevas', url: '', ico: '', col: '', tin: '', act: {}, repo: NOTAS, notas: NOTAS, ult: '', sin: false, v: [], p: sn.filter(x => !cerrada(NOTAS, x)).map(x => idea(x, x.created_at)),
+    h: sn.filter(x => x.state === 'closed' && x.state_reason !== 'not_planned').map(x => idea(x, x.closed_at)).sort((x, y) => x.f < y.f ? 1 : -1).slice(0, 30) });
   const h = ini[0].getHeaders(), kc = Object.keys(h).filter(k => k.toLowerCase() === 'github-authentication-token-expiration')[0];
   return { apps, cad: kc ? String(h[kc]).slice(0, 10) : '', al: new Date().toISOString() };
 }
@@ -116,7 +120,7 @@ const dice_ = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeTyp
 const prop_ = k => PropertiesService.getScriptProperties().getProperty(k);
 function doGet(e) {
   if (!igual_(e && e.parameter && e.parameter.v, prop_('VISTA'))) return dice_({ ok: false, error: 'clave' });
-  try { const o = todo_(false, 1500); return dice_({ ok: true, apps: o.apps.filter(a => a.tipo !== 'Proyecto').map(a => ({ id: a.id, n: a.n, ult: a.ult, t: a.v[0] ? a.v[0].t : '', p: a.p.length, c: a.col, k: a.tin, i: a.ico.replace(/\.svg$/, '.png') })) }); }
+  try { const o = todo_(false, 1500); return dice_({ ok: true, apps: o.apps.filter(a => a.tipo !== 'Proyecto' && a.id !== NUEVAS).map(a => ({ id: a.id, n: a.n, ult: a.ult, t: a.v[0] ? a.v[0].t : '', p: a.p.length, c: a.col, k: a.tin, i: a.ico.replace(/\.svg$/, '.png') })) }); }
   catch (x) { return dice_({ ok: false, error: String(x.message || x) }); }
 }
 function doPost(e) {
