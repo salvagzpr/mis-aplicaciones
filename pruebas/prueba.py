@@ -41,11 +41,14 @@ try:
             m=g.locator('[data-hecha]').count();g.locator('[data-no]').first.click();g.wait_for_function(f"document.querySelectorAll('[data-hecha]').length=={m-1}")
         g.click('[data-cierra]');g.wait_for_timeout(400);assert g.locator('.semilla').count()==1
         # Ficha
-        g.click('.carta[data-app=garaje]');g.wait_for_selector('#txt');g.wait_for_timeout(600);g.screenshot(path=cap/f'6-{nom}.png');g.fill('#txt','Avisar <b>por</b> kilómetros '+nom);g.click('[data-envia]');g.get_by_text('Idea enviada a Garaje.').wait_for();assert g.locator('#pend li').first.inner_text().startswith('Avisar <b>');g.wait_for_timeout(900);g.screenshot(path=cap/f'2-{nom}.png')
-        W.urlopen('http://127.0.0.1:8791/cae');g.fill('#txt','Sin cobertura '+nom);g.click('[data-envia]');g.get_by_text('Guardada en el dispositivo').wait_for();assert g.get_by_text('Pendiente de enviar',exact=True).count()==1
+        g.click('.carta[data-app=garaje]');g.wait_for_selector('#txt');g.wait_for_timeout(600);g.screenshot(path=cap/f'6-{nom}.png');g.fill('#txt','Avisar <b>por</b> kilómetros '+nom);g.click('[data-envia=""]');g.get_by_text('Idea enviada a Garaje.').wait_for();assert g.locator('#pend li').first.inner_text().startswith('Avisar <b>');g.wait_for_timeout(900);g.screenshot(path=cap/f'2-{nom}.png')
+        W.urlopen('http://127.0.0.1:8791/cae');g.fill('#txt','Sin cobertura '+nom);g.click('[data-envia=""]');g.get_by_text('Guardada en el dispositivo').wait_for();assert g.get_by_text('Pendiente de enviar',exact=True).count()==1
         try:W.urlopen('http://127.0.0.1:8791/cae')
         except Exception:pass
         g.evaluate("dispatchEvent(new Event('online'))");g.wait_for_function("!DATOS.cola().length");antes=g.evaluate("(busca('garaje').h||[]).length")
+        # Trabajar: abre Claude con el encargo, desde una idea en espera y al anotar
+        g.evaluate("window.abiertas=[];window.open=u=>{abiertas.push(u);return null};0");g.locator('[data-trabaja]').first.click();u=U.unquote(g.evaluate('abiertas[0]'));assert u.startswith('https://claude.ai/new?q=Trabaja') and 'salvagzpr/garaje' in u and 'notas-aplicaciones' in u and 'cobertura' in u,u
+        g.fill('#txt','Con prisa');g.click('[data-envia=ya]');g.wait_for_function("!DATOS.cola().length");assert 'Con prisa' in U.unquote(g.evaluate('abiertas[1]')) and g.input_value('#txt')=='';antes=g.evaluate("(busca('garaje').h||[]).length")
         g.locator('[data-no]').first.click();g.get_by_text('Idea descartada.').wait_for();assert g.evaluate("(busca('garaje').h||[]).length")==antes
         g.locator('[data-hecha]').first.click();g.get_by_text('Idea cumplida.').wait_for();assert g.evaluate("busca('garaje').h.length")==antes+1
         g.evaluate("document.querySelector('#dlg').scrollTop=9999");g.wait_for_timeout(200);g.screenshot(path=cap/f'5-{nom}.png')
