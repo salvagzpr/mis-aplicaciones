@@ -18,7 +18,7 @@ try:
     b=p.chromium.launch(channel='chrome',args=['--no-sandbox'])
     for nom,vp,osc in[('movil',(390,844),0),('oscuro',(390,844),1),('ancho',(1280,800),0)]:
         c=b.new_context(viewport=dict(width=vp[0],height=vp[1]),color_scheme='dark' if osc else 'light',locale='es-ES',timezone_id='Europe/Madrid');g=c.new_page();er=[];g.on('pageerror',lambda e:er.append(str(e)))
-        c.route('https://script.google.com/**',puente);c.route('https://salvagzpr.github.io/**',icono)
+        c.add_init_script("window.SpeechRecognition=class{start(){window.VOZ=this}stop(){this.onend?.()}abort(){this.parada=true;this.onend?.()}}");c.route('https://script.google.com/**',puente);c.route('https://salvagzpr.github.io/**',icono)
         g.goto(O);assert g.locator('#con').get_attribute('open') is not None and g.locator('#apps li').count()==0 and not g.locator('#idea').is_visible()
         if nom=='movil':g.screenshot(path=cap/'0-sin-enlace.png')
         g.fill('#enl',O+'#enlace='+U.quote(G+'|'+'c'*64,safe=''));g.click('#une');g.wait_for_selector('.carta[data-app=garaje]')
@@ -31,7 +31,7 @@ try:
         g.click('#ya');g.wait_for_timeout(330);g.screenshot(path=cap/f'4-{nom}.png');g.get_by_text('Idea enviada a Finanzas.').wait_for();assert g.input_value('#txt0')=='' and 'idea' in g.inner_text('.carta[data-app=finanzas]'),g.inner_text('.carta[data-app=finanzas]')
         g.locator('#barras button:not(:has(i:only-child:not([style])))').first.click();assert ':' in g.inner_text('#lee')
         # Por inventar: hueco vacío, reto propio, envío y ficha
-        assert g.locator('.semilla').count()==1;g.screenshot(path=cap/f'7-{nom}-vacio.png');g.locator('[data-siembra]').evaluate('e=>e.click()');assert g.inner_text('#preg')=='¿Qué aplicación le falta?';g.wait_for_timeout(700);g.screenshot(path=cap/f'8-{nom}.png');g.click('#reto');assert g.inner_text('#preg')!='¿Qué aplicación le falta?'
+        assert g.locator('.semilla').count()==1;g.screenshot(path=cap/f'7-{nom}-vacio.png');g.locator('[data-siembra]').evaluate('e=>e.click()');assert g.inner_text('#preg')=='¿Qué quiere desarrollar?';g.wait_for_timeout(700);g.screenshot(path=cap/f'8-{nom}.png');g.click('#reto');assert g.inner_text('#preg')!='¿Qué quiere desarrollar?'
         for i,t in enumerate(['Setas','Un cuaderno de rutas en moto con las gasolineras y los puertos de cada una','Avisarme de los conciertos gratuitos que haya cerca los fines de semana, con la previsión del tiempo y cuánto se tarda en llegar en moto']):
             g.fill('#txt0',t);g.click('#ya');g.wait_for_function(f"document.querySelectorAll('.semilla').length=={i+2}&&!DATOS.cola().length&&!document.querySelector('#ya').disabled")
         g.evaluate("document.querySelector('#vivero').scrollIntoView({block:'center'})");g.wait_for_timeout(900);g.screenshot(path=cap/f'7-{nom}.png');assert g.evaluate('document.documentElement.scrollWidth<=innerWidth')
@@ -52,6 +52,9 @@ try:
         g.locator('[data-no]').first.click();g.get_by_text('Idea descartada.').wait_for();assert g.evaluate("(busca('garaje').h||[]).length")==antes
         g.locator('[data-hecha]').first.click();g.get_by_text('Idea cumplida.').wait_for();assert g.evaluate("busca('garaje').h.length")==antes+1
         g.evaluate("document.querySelector('#dlg').scrollTop=9999");g.wait_for_timeout(200);g.screenshot(path=cap/f'5-{nom}.png')
+        # Dictar también en la ficha: escribe en su campo, guarda el borrador y se para al cerrar
+        g.evaluate("document.querySelector('#dlg').scrollTop=0");g.fill('#txt','Hola');g.click('[data-dicta]');assert g.inner_text('[data-dicta]')=='Parar';g.evaluate("VOZ.onresult({results:[[{transcript:'desde la voz'}]]})");assert g.input_value('#txt')=='Hola desde la voz' and g.evaluate("localStorage.getItem('mia-borrador-garaje')")=='Hola desde la voz' and g.input_value('#txt0')!='Hola desde la voz'
+        g.click('[data-cierra]');g.wait_for_timeout(300);assert g.evaluate('VOZ.parada');g.click('.carta[data-app=garaje]');g.wait_for_selector('#txt');g.wait_for_timeout(500);g.fill('#txt','')
         g.go_back();g.wait_for_timeout(500);assert not g.evaluate("document.querySelector('#dlg').open")
         g.click('.carta[data-app=garaje]');g.wait_for_selector('#txt');g.fill('#txt','a medias');g.click('[data-cierra]');g.wait_for_timeout(300);g.goto(O+'?app=garaje');g.wait_for_selector('#txt');assert g.input_value('#txt')=='a medias';assert not er,er;c.close()
     print('Página: correcto')
