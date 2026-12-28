@@ -1,5 +1,8 @@
 # Novedades
 
+## 28/12/2026 · Renovación del icono
+- El icono usa una dirección nueva para que el móvil lo renueve. El dibujo no cambia.
+
 ## 27/12/2026 · Anotar y trabajar
 - Al escribir una idea se puede solo anotarla o anotarla y empezar a trabajarla.
 - «Trabajar» abre una conversación nueva de Claude con el encargo escrito: idea, repositorio y normas. Solo queda enviarla.
