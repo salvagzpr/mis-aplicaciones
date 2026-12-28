@@ -12,6 +12,8 @@
 - 27/12/2026. «Descartar» además de «Hecha»: en GitHub se cierra como «not planned» y no cuenta como cumplida.
 - 27/12/2026. Los retos son una lista fija en `app.js`: sin IA y sin coste.
 - 28/12/2026. El icono lleva `?v=`: al cambiar el dibujo sin cambiar la dirección, el móvil podía no detectarlo.
+- 28/12/2026. Enlace personal con la página ya abierta: solo cambia lo que va tras #, no hay carga y no se recogía. `datos.js` recarga al recibirlo (`hashchange`) y cuando otra ventana se conecta por primera vez (`storage`). Mismo patrón que Wishlist.
+- 28/12/2026. Notas 23 y 16: dictado común para portada y ficha (`dicta()`), y «¿Qué quiere desarrollar?». Icono de «Por inventar»: un huevo que se abre; sustituye a la semilla, que a Salvador no le decía nada.
 
 # Pendientes
 
