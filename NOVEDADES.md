@@ -1,5 +1,8 @@
 # Novedades
 
+## 28/12/2026 · Logo nuevo sin desinstalar
+- El logo del móvil cambia por pasos hasta llegar al nuevo. Durante unos días puede verse una mezcla del antiguo y el nuevo.
+
 ## 28/12/2026 · Dictar en todas las fichas
 - «Dictar» aparece también al abrir cualquier aplicación, no solo en la portada.
 - «Por inventar» pregunta ahora «¿Qué quiere desarrollar?»: puede ser una aplicación, un widget, una guía o lo que sea. Tiene icono nuevo.
