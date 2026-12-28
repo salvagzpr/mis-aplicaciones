@@ -11,6 +11,7 @@
 - 27/12/2026. Salvador ya la usa en el móvil y la ve útil, pero el diseño le pareció simplón y poco estimulante para desarrollar mejoras. Rediseño completo: la portada pasa de lista a lanzador de ideas. Ver `diseno.md`.
 - 27/12/2026. «Descartar» además de «Hecha»: en GitHub se cierra como «not planned» y no cuenta como cumplida.
 - 27/12/2026. Los retos son una lista fija en `app.js`: sin IA y sin coste.
+- 28/12/2026. El icono lleva `?v=`: al cambiar el dibujo sin cambiar la dirección, el móvil podía no detectarlo.
 
 # Pendientes
 
