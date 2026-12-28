@@ -1,5 +1,12 @@
 # Novedades
 
+## 28/12/2026 · Dictar en todas las fichas
+- «Dictar» aparece también al abrir cualquier aplicación, no solo en la portada.
+- «Por inventar» pregunta ahora «¿Qué quiere desarrollar?»: puede ser una aplicación, un widget, una guía o lo que sea. Tiene icono nuevo.
+
+## 28/12/2026 · El enlace personal conecta siempre
+- Abrir el enlace personal con la aplicación ya abierta no la conectaba. Ahora sí.
+
 ## 28/12/2026 · Renovación del icono
 - El icono usa una dirección nueva para que el móvil lo renueve. El dibujo no cambia.
 

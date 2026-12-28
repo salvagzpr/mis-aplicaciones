@@ -18,3 +18,6 @@ return{hay:()=>!!E,datos:()=>D,cola:id=>cola.filter(c=>!id||c.app==id),error:()=
   async trae(fresco){if(!E)return;if(!await envia())return;try{D=await pide('todo',{fresco:!!fresco});P('mia-datos',D);error=''}catch(e){error=dice(e)}cambia()}}
 })();
 addEventListener('online',()=>DATOS.envia());
+// Con la página ya abierta, el enlace personal solo cambia lo que va tras #: se recarga para recogerlo. Otra ventana sin conectar se recarga al conectarse una.
+addEventListener('hashchange',()=>{if(location.hash.startsWith('#enlace='))location.reload()});
+addEventListener('storage',e=>{if(e.key=='mia-enlace'&&!e.oldValue&&e.newValue)location.reload()});
