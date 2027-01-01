@@ -14,7 +14,11 @@
 - 28/12/2026. El icono lleva `?v=`: al cambiar el dibujo sin cambiar la dirección, el móvil podía no detectarlo.
 - 28/12/2026. Enlace personal con la página ya abierta: solo cambia lo que va tras #, no hay carga y no se recogía. `datos.js` recarga al recibirlo (`hashchange`) y cuando otra ventana se conecta por primera vez (`storage`). Mismo patrón que Wishlist.
 - 28/12/2026. Notas 23 y 16: dictado común para portada y ficha (`dicta()`), y «¿Qué quiere desarrollar?». Icono de «Por inventar»: un huevo que se abre; sustituye a la semilla, que a Salvador no le decía nada.
+- 01/01/2027. Nota 33, el dictado se cortaba al callar. Causa: el reconocedor de Chrome cierra la escucha tras cada pausa y `dicta()` lo tomaba por el final. Ahora encadena otra escucha hasta «Parar», un minuto sin voz, enviar, cerrar la ficha o salir de la aplicación. En el móvil no se usa `continuous`, porque en Android puede repetir palabras; `une()` descarta además los trozos repetidos.
+- 01/01/2027. La línea de puntos responde a los avisos de voz del reconocedor, no al volumen. Descartado medirlo: abrir el micrófono por segunda vez mientras se dicta puede dejar sin audio al reconocedor en Android.
+- 01/01/2027. Límite conocido: Android puede emitir su pitido cada vez que se reabre la escucha; una página web no puede silenciarlo.
 
 # Pendientes
 
 - Comprobar en el móvil: instalación, envío de una nota y widget.
+- Comprobar en el móvil el dictado con pausas largas: si se pierde alguna palabra al reabrir la escucha y si molesta el pitido. Solo se ha probado con un reconocedor simulado.
