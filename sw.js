@@ -1,5 +1,5 @@
 // Permite instalar la aplicación, abrirla al instante y usarla sin cobertura.
-const C='mia-7',FIJOS=['./','index.html','estilo.css','app.js','datos.js','anybody.woff2','arte/tiempo.svg','arte/noticias.svg','arte/vocabulario.svg','arte/chispa.svg','arte/nueva.svg','manifest.json','icono-192.png'];
+const C='mia-8',FIJOS=['./','index.html','estilo.css','app.js','datos.js','anybody.woff2','arte/tiempo.svg','arte/noticias.svg','arte/vocabulario.svg','arte/chispa.svg','arte/nueva.svg','manifest.json','icono-192.png'];
 // ---- Apertura inmediata: bloque común a todas las aplicaciones. Fuente y explicación: ops/docs/informes/apertura-rapida.md ----
 // Se enseña lo guardado sin esperar a la red. Unos segundos después se comprueba si hay versión nueva y, si la hay,
 // se guarda entera para la próxima apertura: nunca se mezclan archivos de dos versiones.

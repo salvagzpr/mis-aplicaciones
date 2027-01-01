@@ -41,14 +41,34 @@ function vuela(de,a,t){if(calma.matches||!de||!a)return;const x=de.getBoundingCl
 // Conversación nueva de Claude con el encargo ya escrito; la envía Salvador. También se copia, por si la aplicación de Claude se abre con el cuadro vacío.
 function encargo(a,t){const nueva=a.id==NUEVAS;return(nueva?'Quiero desarrollar algo nuevo en mi GitHub personal (salvagzpr). Puede ser una aplicación, un widget, una guía u otra cosa: propón primero qué conviene.':`Trabaja en esta idea para mi proyecto personal «${a.n}», repositorio salvagzpr/${a.repo} de mi GitHub personal.`)+`\n\nIdea:\n${t}\n\nAntes de empezar, lee el CLAUDE.md de salvagzpr/ops${nueva?' y crea el repositorio con la plantilla salvagzpr/plantilla-proyecto':' y el CLAUDE.md del proyecto'}. Al terminar, prueba los cambios, súbelos a main, anota la versión en NOVEDADES.md y cierra como completada la incidencia de salvagzpr/${a.notas} que contiene esta idea.`}
 function trabaja(id,t){const p=encargo(busca(id),t),q=encodeURIComponent(p);navigator.clipboard?.writeText(p).catch(()=>{});window.open('https://claude.ai/new'+(q.length<7000?'?q='+q:''),'_blank','noopener')}
-async function lanza(id,campo,b,destino,borrador,ya){const t=campo.value.trim();if(!t)return campo.focus();if(!DATOS.nota(id,t))return di('No se ha podido guardar: el dispositivo no tiene espacio.');if(ya)trabaja(id,t);
+async function lanza(id,campo,b,destino,borrador,ya){oye?.para(undefined,true);const t=campo.value.trim();if(!t)return campo.focus();if(!DATOS.nota(id,t))return di('No se ha podido guardar: el dispositivo no tiene espacio.');if(ya)trabaja(id,t);
   vuela(campo,destino(),t);campo.value='';P(borrador,'');reto='';lanzador();b.disabled=true;await DATOS.envia();b.disabled=false;di(DATOS.cola(id).length?'Guardada en el dispositivo. Se enviará cuando se pueda.':id==NUEVAS?'Guardada en «Por inventar».':`Idea enviada a ${busca(id).n}.`)}
 // Dictado del navegador: el audio lo transcribe el servicio de voz del propio navegador.
 const Voz=window.SpeechRecognition||window.webkitSpeechRecognition;let oye=null;$('#voz').hidden=!Voz;
-/** Dicta en un campo (la portada o la ficha). Solo escucha uno a la vez; al cerrar la ficha se para. */
-function dicta(b,c,borrador){if(oye){const mismo=oye.boton==b;oye.stop();if(mismo)return}
-  const v=oye=new Voz(),antes=c.value.trim();v.boton=b;v.lang='es-ES';v.interimResults=true;v.onresult=e=>{if(!c.isConnected)return;c.value=(antes?antes+' ':'')+[...e.results].map(r=>r[0].transcript).join('');P(borrador,c.value)};
-  v.onerror=e=>{if(e.error!='aborted')di(e.error=='not-allowed'?'El navegador no tiene permiso para usar el micrófono.':e.error=='no-speech'?'No se ha oído nada. Pruebe otra vez.':'No se ha podido dictar.')};v.onend=()=>{if(oye==v)oye=null;b.textContent='Dictar'};b.textContent='Parar';v.start()}
+// El móvil cierra la escucha con cada pausa: aquí se encadena otra hasta que se toca «Parar» o pasa SILENCIO sin voz.
+// El navegador no da el volumen a la vez que dicta: la línea se aviva con los avisos de voz, no mide el sonido.
+const SILENCIO=60e3,MOVIL=/Android|iPhone|iPad/i.test(navigator.userAgent),GRAVES={'not-allowed':'El navegador no tiene permiso para usar el micrófono.','service-not-allowed':'El navegador no permite dictar aquí.','audio-capture':'No se encuentra ningún micrófono.',network:'El dictado necesita conexión.','language-not-supported':'El navegador no tiene dictado en español.'};
+const ONDA='<div class="onda" hidden><div class="puntos" aria-hidden="true">'+Array.from({length:28},(_,i)=>`<i style="--i:${i};--a:${(1.6+2.6*Math.abs(Math.sin(i*1.7))).toFixed(2)}"></i>`).join('')+'</div><b role="status"></b><time></time></div>';
+$('#txt0').insertAdjacentHTML('afterend',ONDA);
+/** Une los trozos de una escucha. Algunos móviles repiten lo anterior al principio del siguiente: entonces lo sustituye. */
+const une=l=>l.reduce((t,r)=>{const n=r[0].transcript.trim();return!n?t:t&&n.toLowerCase().startsWith(t.toLowerCase())?n:(t+' '+n).trim()},'');
+/** Dicta en un campo (la portada o la ficha). Solo escucha uno a la vez; al enviar o cerrar la ficha se para. */
+function dicta(b,c,borrador){if(oye){const mismo=oye.boton==b;oye.para();if(mismo)return}
+  const o=c.parentElement.querySelector('.onda'),ini=Date.now();let v,viva=true,voz=ini,cortas=0,calla;
+  const pon=(e,t)=>{o.dataset.e=e;const s=o.querySelector('b');if(s.textContent!=t)s.textContent=t};
+  const oido=()=>{voz=Date.now();pon('voz','Le oigo');clearTimeout(calla);calla=setTimeout(()=>viva&&pon('espera','Grabando. Siga cuando quiera'),1600)};
+  const reloj=()=>{const s=(Date.now()-ini)/1e3|0;o.querySelector('time').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0');if(Date.now()-voz>SILENCIO)yo.para('Parado: un minuto sin voz')};
+  const edita=()=>v.abort(); // si se escribe a mano mientras graba, la escucha siguiente parte de lo escrito
+  const yo=oye={boton:b,para(t='Grabación parada',ya){if(!viva)return;viva=false;oye=null;clearInterval(tic);clearTimeout(calla);c.removeEventListener('input',edita);b.textContent='Dictar';b.classList.remove('graba');pon('fin',t);navigator.vibrate?.([18,60,18]);setTimeout(()=>{if(o.dataset.e=='fin')o.hidden=true},4000);ya?v.abort():v.stop()}};
+  const escucha=()=>{const antes=c.value.trim(),t0=Date.now();let mia=true;v=new Voz();v.lang='es-ES';v.interimResults=true;v.continuous=!MOVIL;
+    v.onspeechstart=()=>viva&&oido();
+    v.onresult=e=>{if(!mia||!c.isConnected||!viva&&oye?.boton==b)return;const t=une([...e.results]);if(!t)return;if(viva)oido();c.value=(antes?antes+' ':'')+t;c.scrollTop=c.scrollHeight;P(borrador,c.value)};
+    v.onerror=e=>{if(GRAVES[e.error]&&viva){di(GRAVES[e.error]);yo.para('No se está grabando')}};
+    v.onend=()=>{mia=false;if(!viva)return;cortas=Date.now()-t0<400?cortas+1:0;if(cortas>4){di('No se ha podido dictar.');return yo.para('No se está grabando')}setTimeout(()=>viva&&escucha(),cortas*250)};
+    const a=v.abort.bind(v);v.abort=()=>{mia=false;a()};
+    try{v.start()}catch{yo.para('No se está grabando')}};
+  const tic=setInterval(reloj,500);o.hidden=false;pon('espera','Grabando. Hable cuando quiera');reloj();b.textContent='Parar';b.classList.add('graba');c.addEventListener('input',edita);escucha()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)oye?.para()});
 $('#voz').onclick=()=>dicta($('#voz'),$('#txt0'),'mia-borrador-inicio');
 
 // ---------- Por inventar: cada idea es una semilla de forma irregular ----------
@@ -82,7 +102,7 @@ function conexion(){$('#conx').innerHTML=(DATOS.hay()?'<p>Este dispositivo está
 // ---------- Ficha: primero la idea, después lo pendiente, lo cumplido y las versiones ----------
 const borr=id=>'mia-borrador-'+id;
 function llena(id){const a=busca(id);abierta=id;$('#dlg').style.cssText=col(a);
-  $('#dlg').innerHTML=`<div class="fcab">${dib(a)}<button data-cierra>Cerrar</button><div class="cajt"><h2 class="tit" style="font-weight:900">${h(a.n)}</h2></div></div><div class="cu"><section><label>${id==NUEVAS?'¿Qué quiere desarrollar?':'Nueva idea'}<textarea id="txt" placeholder="${id==NUEVAS?'Una aplicación, un widget, una guía… lo que sea':'Qué añadir, quitar o mejorar'}">${h(G(borr(id)))}</textarea></label><div class="fila"><button class="lleno" data-envia>Anotar</button><button class="lleno rayo" data-envia="ya">Anotar y trabajar</button>${Voz?'<button class="suave" data-dicta>Dictar</button>':''}${web(a.url)?`<a class="bot suave" href="${web(a.url)}" target="_blank" rel="noopener">Abrir aplicación</a>`:''}</div></section><section id="pend"></section><section id="vers"></section><section id="cump"></section><p><a style="color:inherit" href="https://github.com/salvagzpr/${h(a.repo)}" target="_blank" rel="noopener">Ver el repositorio en GitHub</a></p></div>`;
+  $('#dlg').innerHTML=`<div class="fcab">${dib(a)}<button data-cierra>Cerrar</button><div class="cajt"><h2 class="tit" style="font-weight:900">${h(a.n)}</h2></div></div><div class="cu"><section><label>${id==NUEVAS?'¿Qué quiere desarrollar?':'Nueva idea'}<textarea id="txt" placeholder="${id==NUEVAS?'Una aplicación, un widget, una guía… lo que sea':'Qué añadir, quitar o mejorar'}">${h(G(borr(id)))}</textarea>${Voz?ONDA:''}</label><div class="fila"><button class="lleno" data-envia>Anotar</button><button class="lleno rayo" data-envia="ya">Anotar y trabajar</button>${Voz?'<button class="suave" data-dicta>Dictar</button>':''}${web(a.url)?`<a class="bot suave" href="${web(a.url)}" target="_blank" rel="noopener">Abrir aplicación</a>`:''}</div></section><section id="pend"></section><section id="vers"></section><section id="cump"></section><p><a style="color:inherit" href="https://github.com/salvagzpr/${h(a.repo)}" target="_blank" rel="noopener">Ver el repositorio en GitHub</a></p></div>`;
   listas();$('#txt').oninput=e=>P(borr(id),e.target.value)}
 function abre(id,de,num){if(!busca(id))return;const va=()=>{llena(id);if(!$('#dlg').open){$('#dlg').showModal();history.pushState({f:1},'')}$('#dlg').scrollTop=0;$('#dlg').focus();ajustaTodo();const li=num&&$(`#pend [data-hecha="${num}"]`)?.closest('li');if(li){li.scrollIntoView({block:'center'});li.classList.add('toca')}};
   if(!de||!document.startViewTransition||calma.matches)return va();de.style.viewTransitionName='carta';const t=document.startViewTransition(()=>{de.style.viewTransitionName='';va();$('#dlg').style.viewTransitionName='carta'});t.finished.finally(()=>$('#dlg').style.viewTransitionName='')}
@@ -103,7 +123,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
 for(const b of[$('#ya'),$('#yt')])b.onclick=()=>lanza(meta,$('#txt0'),b,()=>$('#tira [aria-pressed=true]'),'mia-borrador-inicio',b.id=='yt');
 $('#reto').onclick=()=>{let n;const R=meta==NUEVAS?INVENTOS:RETOS;do n=R[Math.random()*R.length|0];while(n==reto);reto=n;lanzador();if(!calma.matches)$('#preg').animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:300,easing:'cubic-bezier(.2,.9,.25,1)'})};
 $('#txt0').value=G('mia-borrador-inicio');$('#txt0').oninput=e=>P('mia-borrador-inicio',e.target.value);
-$('#dlg').addEventListener('close',()=>{abierta=null;if(oye&&oye.boton!=$('#voz'))oye.abort();if(history.state?.f)history.back()});addEventListener('popstate',()=>{if($('#dlg').open)$('#dlg').close()});
+$('#dlg').addEventListener('close',()=>{abierta=null;if(oye&&oye.boton!=$('#voz'))oye.para(undefined,true);if(history.state?.f)history.back()});addEventListener('popstate',()=>{if($('#dlg').open)$('#dlg').close()});
 $('#act').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Consultando…';await DATOS.trae(true);b.disabled=false;b.textContent='Actualizar';if(!DATOS.error())di('Actualizado.')};
 $('#otros').addEventListener('toggle',ajustaTodo);addEventListener('resize',ajustaTodo);document.fonts?.ready.then(ajustaTodo);
 DATOS.al(pinta);

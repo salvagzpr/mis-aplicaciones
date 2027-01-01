@@ -58,4 +58,10 @@ dialog{border:0;padding:0;background:var(--c);color:var(--t);width:min(720px,100
 @media(min-width:760px){#lanza{padding:22px 24px 30px}#fondo{right:0;top:20px;width:330px;height:330px}#preg{padding-right:300px;max-width:none}#txt0{width:min(560px,100%);display:block}.carta .dib{right:0}.carta>div{width:62%!important}main{padding:0 20px}#tira,#semillas{flex-wrap:wrap}}
 @media(max-width:359px){.carta>div{width:calc(100% - 90px)}#preg{padding-right:40px}}
 ::view-transition-group(carta){animation-duration:.38s;animation-timing-function:cubic-bezier(.2,.9,.25,1)}
+/* Dictado: línea de puntos que se aviva con la voz */
+.onda{display:flex;align-items:center;gap:10px;min-height:38px;margin:2px 0 10px;font-size:15px}.onda[hidden]{display:none}.onda b{font-weight:600}.onda time{margin-left:auto;font-variant-numeric:tabular-nums}
+.puntos{display:flex;align-items:center;gap:4px;height:32px;flex:0 1 auto;overflow:hidden}.puntos i{width:4px;height:6px;flex:none;border-radius:2px;background:currentColor;animation:onda 1.5s ease-in-out calc(var(--i)*-.11s) infinite alternate}
+.onda[data-e=voz] .puntos i{animation-duration:.34s;--h:var(--a)}.onda[data-e=fin] .puntos i{animation:none;height:3px;opacity:.45}@keyframes onda{from{transform:scaleY(.7)}to{transform:scaleY(var(--h,1.5))}}
+button.graba{background:var(--t);border-color:var(--t);color:var(--c)}button.graba::before{content:"";display:inline-block;width:10px;height:10px;margin-right:8px;background:currentColor;border-radius:2px}
+@media(max-width:520px){.puntos i:nth-child(n+17){display:none}}
 @media(prefers-reduced-motion:reduce){*,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;transition:none!important}}

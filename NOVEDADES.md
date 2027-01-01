@@ -1,5 +1,10 @@
 # Novedades
 
+## 01/01/2027 · El dictado no se corta al callar
+- Al dictar se puede hacer una pausa y seguir: graba hasta que se toca «Parar» o pasa un minuto sin voz.
+- Una línea de puntos se aviva cuando le oye y se calma cuando espera. Al parar, los puntos quedan quietos, pone «Grabación parada» y el móvil vibra.
+- Se puede corregir a mano sin dejar de grabar. Al enviar la idea o salir de la aplicación, deja de grabar.
+
 ## 30/12/2026 · Apertura inmediata
 - Se abre al instante con lo guardado en el móvil, también con mala cobertura.
 - Los cambios nuevos se descargan por detrás y se ven en la siguiente apertura.
