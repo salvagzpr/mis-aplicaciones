@@ -17,8 +17,8 @@
 - 01/01/2027. Nota 33, el dictado se cortaba al callar. Causa: el reconocedor de Chrome cierra la escucha tras cada pausa y `dicta()` lo tomaba por el final. Ahora encadena otra escucha hasta «Parar», un minuto sin voz, enviar, cerrar la ficha o salir de la aplicación. En el móvil no se usa `continuous`, porque en Android puede repetir palabras; `une()` descarta además los trozos repetidos.
 - 01/01/2027. La línea de puntos responde a los avisos de voz del reconocedor, no al volumen. Descartado medirlo: abrir el micrófono por segunda vez mientras se dicta puede dejar sin audio al reconocedor en Android.
 - 01/01/2027. Límite conocido: Android puede emitir su pitido cada vez que se reabre la escucha; una página web no puede silenciarlo.
+- 01/01/2027. Salvador confirma que el dictado nuevo funciona bien en su aparato y le gusta.
 
 # Pendientes
 
 - Comprobar en el móvil: instalación, envío de una nota y widget.
-- Comprobar en el móvil el dictado con pausas largas: si se pierde alguna palabra al reabrir la escucha y si molesta el pitido. Solo se ha probado con un reconocedor simulado.
