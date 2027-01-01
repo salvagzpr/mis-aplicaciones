@@ -54,6 +54,11 @@ try:
         g.evaluate("document.querySelector('#dlg').scrollTop=9999");g.wait_for_timeout(200);g.screenshot(path=cap/f'5-{nom}.png')
         # Dictar también en la ficha: escribe en su campo, guarda el borrador y se para al cerrar
         g.evaluate("document.querySelector('#dlg').scrollTop=0");g.fill('#txt','Hola');g.click('[data-dicta]');assert g.inner_text('[data-dicta]')=='Parar';g.evaluate("VOZ.onresult({results:[[{transcript:'desde la voz'}]]})");assert g.input_value('#txt')=='Hola desde la voz' and g.evaluate("localStorage.getItem('mia-borrador-garaje')")=='Hola desde la voz' and g.input_value('#txt0')!='Hola desde la voz'
+        # Una pausa cierra la escucha del navegador: debe abrirse otra y seguir sumando; se ve que graba y que ha parado
+        g.evaluate("window.V1=VOZ;VOZ.onspeechstart();0");assert g.locator('#dlg .onda').get_attribute('data-e')=='voz';g.wait_for_timeout(300);g.screenshot(path=cap/f'10-{nom}-graba.png');g.wait_for_timeout(500);g.evaluate("VOZ.onend()");g.wait_for_function('VOZ!==V1');assert g.inner_text('[data-dicta]')=='Parar'
+        g.evaluate("VOZ.onresult({results:[[{transcript:'tras'}],[{transcript:'tras la pausa'}]]})");assert g.input_value('#txt')=='Hola desde la voz tras la pausa',g.input_value('#txt')
+        g.fill('#txt','A mano');g.wait_for_function('!VOZ.parada');g.evaluate("VOZ.onresult({results:[[{transcript:'y voz'}]]})");assert g.input_value('#txt')=='A mano y voz',g.input_value('#txt')
+        g.click('[data-dicta]');assert g.inner_text('[data-dicta]')=='Dictar' and 'parada' in g.inner_text('#dlg .onda');g.screenshot(path=cap/f'11-{nom}-parada.png');g.click('[data-dicta]');g.evaluate("VOZ.onerror({error:'no-speech'});VOZ.onend()");g.wait_for_timeout(700);assert g.inner_text('[data-dicta]')=='Parar'
         g.click('[data-cierra]');g.wait_for_timeout(300);assert g.evaluate('VOZ.parada');g.click('.carta[data-app=garaje]');g.wait_for_selector('#txt');g.wait_for_timeout(500);g.fill('#txt','')
         g.go_back();g.wait_for_timeout(500);assert not g.evaluate("document.querySelector('#dlg').open")
         g.click('.carta[data-app=garaje]');g.wait_for_selector('#txt');g.fill('#txt','a medias');g.click('[data-cierra]');g.wait_for_timeout(300);g.goto(O+'?app=garaje');g.wait_for_selector('#txt');assert g.input_value('#txt')=='a medias';assert not er,er;c.close()
